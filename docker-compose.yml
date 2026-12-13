@@ -9,7 +9,6 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     depends_on:
       - movie-recommender
-      - contact
     restart: unless-stopped
 
   movie-recommender:
@@ -18,13 +17,4 @@ services:
       dockerfile: services/movie-recommender/Dockerfile
     volumes:
       - ./services/movie-recommender/artifacts:/app/artifacts:ro
-    restart: unless-stopped
-
-  contact:
-    build:
-      context: .
-      dockerfile: services/contact/Dockerfile
-    env_file:
-      - path: .env
-        required: false
     restart: unless-stopped

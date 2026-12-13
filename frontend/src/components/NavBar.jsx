@@ -89,7 +89,6 @@ export default function NavBar({Logo}) {
             {id: "1T", name: "Home", to: "Home", type: "route"},
             {id: "2T", name: "About Me", to: "About", type: "scroll"},
             {id: "3T", name: "Skills", to: "Skills", type: "scroll"},
-            {id: "4T", name: "Contact", to: "Contact", type: "scroll"},
         ],
     };
 

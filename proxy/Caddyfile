@@ -5,10 +5,6 @@
 		reverse_proxy movie-recommender:8000
 	}
 
-	handle /api/contact* {
-		reverse_proxy contact:8000
-	}
-
 	# React single-page app: unknown paths fall back to index.html so
 	# client-side routes (e.g. /My-Projects) survive a refresh.
 	handle {

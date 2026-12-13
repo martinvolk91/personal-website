@@ -147,10 +147,3 @@ export const projectData = [
 //    },
     // Add more data as needed
 ];
-
-/* Contact Info
- ************************************************************** 
-  Add your formspree endpoint below.
-  https://formspree.io/
-*/
-export const formspreeUrl = "https://formspree.io/f/YourEndpoint";

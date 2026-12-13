@@ -1,7 +1,7 @@
 # personal-website
 
-Monorepo for martinvolk.me: the React frontend plus two small Flask backends,
-served from a single origin behind a Caddy reverse proxy.
+Monorepo for martinvolk.me: the React frontend plus the backends for its
+showcase apps, served from a single origin behind a Caddy reverse proxy.
 
 ## Layout
 
@@ -9,7 +9,6 @@ served from a single origin behind a Caddy reverse proxy.
 frontend/                      Create React App site (see frontend/README.md, frontend/License.md)
 services/movie-recommender/    Flask API: POST /api/movies/recommend (implicit ALS model)
   artifacts/                   gitignored: model .pkl and movies.parquet
-services/contact/              Flask API: POST /api/contact (sends mail via Gmail SMTP)
 proxy/                         Caddyfile + Dockerfile that builds the frontend and proxies /api
 docker-compose.yml
 .env.example                   template for .env (gitignored)
@@ -18,15 +17,12 @@ docker-compose.yml
 Routing (proxy/Caddyfile):
 
 - `/api/movies/*` -> movie-recommender:8000
-- `/api/contact*` -> contact:8000
 - everything else -> the built React app, with fallback to index.html
 
 ## Run locally
 
 1. Put the artifacts in place (see below).
-2. Optionally `cp .env.example .env` and fill in the mail credentials. Without
-   it the stack still starts, but `/api/contact` fails to send.
-3. Start everything:
+2. Start everything:
 
    ```
    docker compose up -d --build
