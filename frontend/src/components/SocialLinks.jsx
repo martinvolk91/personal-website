@@ -13,17 +13,10 @@ const StyledSocialLinks = styled.div`
 `;
 
 export default function SocialLinks() {
-    const {blog, html_url} = useSelector(selectData);
+    const {html_url} = useSelector(selectData);
 
     return (
         <StyledSocialLinks>
-            <a
-                href="https://www.kaggle.com/vuko91"
-                aria-label="Check out my Kaggle profile."
-                className="link-icons"
-            >
-                <Icon icon="simple-icons:kaggle"/>
-            </a>
             <a
                 href={html_url}
                 aria-label="Check out my GitHub profile."

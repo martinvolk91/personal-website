@@ -4,7 +4,7 @@ import {selectData} from "../pages/homeSlice";
 // Components
 import Hero from "../components/Hero";
 import AboutMe from "../components/AboutMe";
-import Skills from "../components/Skills";
+import Interests from "../components/Interests";
 import {BackToTop} from "../components/globalStyledComponents";
 import Footer from "../components/Footer";
 
@@ -23,7 +23,7 @@ export default function Home() {
             <Hero/>
             <main>
                 <AboutMe/>
-                <Skills/>
+                <Interests/>
             </main>
             <BackToTop home={"Home"}/>
             <Footer/>

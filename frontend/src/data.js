@@ -1,4 +1,4 @@
-// Skills icons - https://icon-sets.iconify.design/
+// Icons - https://icon-sets.iconify.design/
 import {Icon} from "@iconify/react";
 
 // Projects Images (add your images to the images directory and import below)
@@ -35,84 +35,75 @@ export const Blog = <Icon icon="ph:link-bold"/>;
 
 /* About Me
  **************************************************************
-  Add a second paragraph for the about me section.
+  The introduction shown in the About Me section.
 */
-
-export const moreInfo = (
+export const aboutMe = (
     <>
-        Hi! My name is Martin and I'm a data scientist. Over the past few years,
-        I have been involved in the sports betting and gaming industry where I specialized in developing recommender
-        systems and other personalization machine learning solutions. My passion is tackling challenging problems
-        across various domains e.g. science, computer science, economics, logistics, robotics, games, and more. <br/>
-        Visit <a href="/My-Projects">My Projects</a> page if you want to check out some of my personal projects and
-        demos or visit my Kaggle or GitHub profiles.
+        <p>
+            Hi, I'm Martin. I'm a computer scientist at heart, and I work as a data scientist and software
+            developer. I studied computer science at the University of Ljubljana and went on to study
+            cognitive science at master's level.
+        </p>
+        <p>
+            For seven years I built recommender systems and other machine learning products for an
+            international online sports entertainment company. For the last three years I've worked at a
+            B2B company that provides analytics solutions to online casinos and mobile game studios.
+        </p>
+        <p>
+            This site is where I share things I build and topics I find interesting. Have a look
+            at <a href="/My-Projects">My Projects</a> for demos, or browse my interests below.
+        </p>
     </>
-)
+);
 
-/* Skills
- ************************************************************** 
-  Add or remove skills in the SAME format below, choose icons here - https://icon-sets.iconify.design/
+/* Interests
+ **************************************************************
+  Each tile opens a panel with its summary. Optional fields:
+  details (more text or JSX) and link ({url, label}).
+  Icons - https://icon-sets.iconify.design/
 */
-export const skillData = [
+export const interestData = [
     {
-        id: 1,
-        skill: <Icon icon="devicon:python" className="display-4"/>,
-        name: "Python",
+        id: "data-science",
+        name: "Data Science",
+        icon: "mdi:chart-scatter-plot",
+        summary: "Turning messy, real-world data into models and decisions, from exploration and statistics to machine learning in production.",
     },
     {
-        id: 2,
-        skill: <Icon icon="devicon:git" className="display-4"/>,
-        name: "Git",
+        id: "information-theory",
+        name: "Information Theory",
+        icon: "mdi:sine-wave",
+        summary: "The mathematics of information: entropy, compression and communication, and how they connect to learning and inference.",
     },
     {
-        id: 3,
-        skill: <Icon icon="devicon:scikitlearn" className="display-4"/>,
-        name: "Scikit learn",
+        id: "robotics",
+        name: "Robotics",
+        icon: "mdi:robot-industrial",
+        summary: "Machines that sense, plan and act in the physical world, where perception, control and uncertainty all meet.",
     },
     {
-        id: 4,
-        skill: <Icon icon="devicon:pandas-wordmark" className="display-4"/>,
-        name: "Pandas",
+        id: "homomorphic-encryption",
+        name: "Homomorphic Encryption",
+        icon: "mdi:shield-lock-outline",
+        summary: "Computing on encrypted data without decrypting it, so data can be analysed while it stays private.",
     },
     {
-        id: 5,
-        skill: <Icon icon="devicon:numpy-wordmark" className="display-4"/>,
-        name: "NumPy",
+        id: "computer-vision",
+        name: "Computer Vision",
+        icon: "mdi:eye-outline",
+        summary: "Teaching computers to understand images and video, from recognising objects to reconstructing scenes.",
     },
     {
-        id: 6,
-        skill: <Icon icon="devicon:docker" className="display-4"/>,
-        name: "Docker",
+        id: "optimization",
+        name: "Optimization",
+        icon: "mdi:summit",
+        summary: "Finding the best solution under constraints: the engine behind machine learning, logistics and scheduling.",
     },
     {
-        id: 7,
-        skill: <Icon icon="devicon:googlecloud" className="display-4"/>,
-        name: "Google Cloud",
-    },
-    {
-        id: 8,
-        skill: <Icon icon="logos:kubernetes" className="display-4"/>,
-        name: "Kubernetes",
-    },
-    {
-        id: 9,
-        skill: <Icon icon="mdi:matrix" className="display-4"/>,
-        name: "Recommender systems",
-    },
-    {
-        id: 10,
-        skill: <Icon icon="devicon:apachespark-wordmark" className="display-4"/>,
-        name: "Apache Spark",
-    },
-    {
-        id: 11,
-        skill: <Icon icon="devicon:apacheairflow-wordmark" className="display-4"/>,
-        name: "Apache Airflow",
-    },
-    {
-        id: 12,
-        skill: <Icon icon="mdi:aws" className="display-4"/>,
-        name: "AWS",
+        id: "recommender-systems",
+        name: "Recommender Systems",
+        icon: "mdi:matrix",
+        summary: "Matching people with things they will like. I have spent most of my career building recommendation and personalisation systems.",
     },
 ];
 
