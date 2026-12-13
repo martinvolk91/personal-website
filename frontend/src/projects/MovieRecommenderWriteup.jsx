@@ -252,30 +252,6 @@ export default function MovieRecommenderWriteup() {
             </section>
 
             <section>
-                <h2>How it's built</h2>
-                <ul>
-                    <li>
-                        <strong>Training</strong> happens offline in Python with
-                        the <a href="https://github.com/benfred/implicit">implicit</a> library. The trained
-                        model is saved as a single file of about 80 MB.
-                    </li>
-                    <li>
-                        <strong>The API</strong> is a small Flask service in a Docker container. It loads
-                        the model once at startup and answers <code>POST /api/movies/recommend</code> with
-                        a list of movie ids, replying with ten titles.
-                    </li>
-                    <li>
-                        <strong>The demo page</strong> is part of this React site. It loads the movie list,
-                        lets you search and pick films, and calls the API.
-                    </li>
-                    <li>
-                        <strong>Hosting:</strong> everything runs behind a Caddy reverse proxy on one small
-                        cloud server, and every push to the repository is deployed automatically.
-                    </li>
-                </ul>
-            </section>
-
-            <section>
                 <h2>Limitations</h2>
                 <ul>
                     <li>
