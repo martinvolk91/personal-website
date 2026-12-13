@@ -70,16 +70,18 @@ start_stack() {
     docker compose up --detach --build --remove-orphans
 }
 
-# Healthy = every compose service is running and the recommender answers its
-# health check, within about a minute.
+# Healthy = every compose service is running and the recommender and the quiz
+# login answer their health checks, within about a minute. quiz-auth is only
+# checked if the checked-out commit has it, so a rollback to an older commit
+# still passes.
 healthy() {
-    local expected _
-    expected=$(docker compose config --services | wc -l)
+    local services expected _
+    services=$(docker compose config --services)
+    expected=$(wc -l <<<"$services")
     for _ in $(seq 1 30); do
         if [ "$(docker compose ps --status running --quiet | wc -l)" -eq "$expected" ] &&
-            docker compose exec -T movie-recommender python -c \
-                "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/movies/health', timeout=3)" \
-                >/dev/null 2>&1; then
+            answers movie-recommender /api/movies/health &&
+            { ! grep -qx quiz-auth <<<"$services" || answers quiz-auth /healthz; }; then
             return 0
         fi
         sleep 2
@@ -87,6 +89,13 @@ healthy() {
     echo "Health check failed. Service states:" >&2
     docker compose ps --all >&2 || true
     return 1
+}
+
+# answers SERVICE PATH: the service's own port 8000 answers GET PATH with 2xx.
+answers() {
+    docker compose exec -T "$1" python -c \
+        "import urllib.request; urllib.request.urlopen('http://localhost:8000$2', timeout=3)" \
+        >/dev/null 2>&1
 }
 
 main "$@"; exit

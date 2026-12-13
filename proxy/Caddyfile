@@ -15,6 +15,57 @@
 		reverse_proxy movie-recommender:8000
 	}
 
+	# Private car-recognition quiz for one person (quiz/, services/quiz-auth/).
+	# Everything under /quiz/ needs a login except the login page itself:
+	# forward_auth asks quiz-auth whether the session cookie is valid and, if
+	# not, passes its answer (a redirect to the login page, or 401) through.
+	redir /quiz /quiz/ 308
+	handle /quiz/* {
+		# Defaults ("?"): quiz-auth sets some of these itself, and its own
+		# values win.
+		header {
+			?X-Robots-Tag "noindex, nofollow"
+			?Referrer-Policy "no-referrer"
+			?X-Content-Type-Options "nosniff"
+			?Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		}
+
+		@auth path /quiz/login /quiz/logout
+		handle @auth {
+			reverse_proxy quiz-auth:8000
+		}
+
+		handle {
+			forward_auth quiz-auth:8000 {
+				uri /verify
+			}
+
+			# catalogue.json, credits.html and img/ from QUIZ_DATA_DIR on
+			# the host. Photo file names are content hashes, so they never
+			# change and can be cached for good; "private" keeps them out
+			# of shared caches.
+			handle_path /quiz/data/* {
+				root * /quiz-data
+				@immutable path /img/*
+				@revalidate not path /img/*
+				header @immutable Cache-Control "private, max-age=31536000, immutable"
+				header @revalidate Cache-Control "private, no-cache"
+				file_server
+			}
+
+			# The quiz app (Vite build, content-hashed bundles in /assets).
+			handle_path /quiz/* {
+				root * /quiz-app
+				@immutable path /assets/*
+				@revalidate not path /assets/*
+				header @immutable Cache-Control "private, max-age=31536000, immutable"
+				header @revalidate Cache-Control "private, no-cache"
+				try_files {path} /index.html
+				file_server
+			}
+		}
+	}
+
 	# React single-page app: unknown paths fall back to index.html so
 	# client-side routes (e.g. /My-Projects) survive a refresh.
 	handle {

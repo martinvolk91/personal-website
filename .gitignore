@@ -35,3 +35,6 @@ services/*/artifacts/
 # car-catalogue pipeline: data holds unblurred originals; never commit
 tools/car-catalogue/data/
 tools/car-catalogue/.venv/
+
+# quiz app build output
+/quiz/dist

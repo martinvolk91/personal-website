@@ -9,8 +9,11 @@ showcase apps, served from a single origin behind a Caddy reverse proxy.
 frontend/                      Create React App site (see frontend/README.md, frontend/License.md)
 services/movie-recommender/    Flask API: POST /api/movies/recommend (implicit ALS model)
   artifacts/                   gitignored: model .pkl and movies.parquet
-proxy/                         Caddyfile + Dockerfile that builds the frontend and proxies /api
-deploy/                        automatic deploys (deploy.sh + systemd timer) and server first-boot setup
+services/quiz-auth/            password login for the private quiz (Flask)
+quiz/                          private car-recognition quiz, Vite + React (German UI)
+tools/car-catalogue/           offline pipeline that builds the quiz's photo catalogue
+proxy/                         Caddyfile + Dockerfile that builds both frontends and proxies /api
+deploy/                        automatic deploys (deploy.sh + systemd timer), server setup, quiz data sync
 docker-compose.yml
 .env.example                   template for .env (gitignored)
 ```
@@ -18,6 +21,7 @@ docker-compose.yml
 Routing (proxy/Caddyfile):
 
 - `/api/movies/*` -> movie-recommender:8000
+- `/quiz/*` -> the quiz, behind a login (see "Car quiz" below)
 - everything else -> the built React app, with fallback to index.html
 - any `www.` host -> permanent redirect to the bare host (path and query kept)
 - responses are compressed (zstd, gzip); `/static/*` (content-hashed) is
@@ -57,6 +61,9 @@ the `caddy_data` volume, so restarts and rebuilds reuse them; don't delete it
 (`docker compose down -v` would), or Caddy has to request new ones and may hit
 Let's Encrypt rate limits. `www.martinvolk.me` redirects to `martinvolk.me`.
 
+Plus the quiz settings (see "Car quiz"): `QUIZ_PASSWORD_HASH`, `QUIZ_SECRET`
+and `QUIZ_DATA_DIR=/home/ubuntu/quiz-data`.
+
 Health check: `GET https://martinvolk.me/api/movies/health`.
 
 ### Deploys
@@ -64,9 +71,9 @@ Health check: `GET https://martinvolk.me/api/movies/health`.
 Pushing to `main` deploys automatically, usually within 2-3 minutes.
 `site-deploy.timer` runs `deploy/deploy.sh` every 2 minutes. If `origin/main`
 has moved, it updates the checkout, runs `docker compose up -d --build`, and
-checks that every service is running and the recommender health check
-answers. If that fails, it rolls back to the previous commit and skips the
-failed commit until the next push. The server pulls from GitHub, so GitHub
+checks that every service is running and that the recommender and quiz
+login health checks answer. If that fails, it rolls back to the previous
+commit and skips the failed commit until the next push. The server pulls from GitHub, so GitHub
 needs no access to the server.
 
 On the server:
@@ -88,7 +95,8 @@ Changes to `deploy/systemd/*` only take effect after copying them to
 3. Download the artifacts (see below) into `services/movie-recommender/artifacts/`.
    From a machine with AWS access, `aws s3 presign s3://martinvolk-site-artifacts/movie-recommender/<file> --expires-in 900`
    gives a short-lived URL to `curl -o` on the server, so no AWS key is needed there.
-4. Create `.env` as above and run `docker compose up -d --build`.
+4. Create `.env` as above, copy the quiz data over (`deploy/sync-quiz-data.sh`,
+   see "Car quiz") and run `docker compose up -d --build`.
 5. Install the deploy timer:
 
    ```
@@ -114,3 +122,37 @@ bucket `martinvolk-site-artifacts` under `movie-recommender/`.
 The pickle only loads with the pinned library versions in
 services/movie-recommender/requirements.txt (implicit 0.7.1, numpy 1.25,
 scipy 1.11), which is why the image uses Python 3.11.
+
+## Car quiz
+
+A private training quiz at https://martinvolk.me/quiz/ for one person
+learning to recognise car models: photos shown whole, only briefly, or zoomed
+in on a detail. The UI is German. It is not linked from the site and every
+part of it, photos included, needs the password.
+
+- `quiz/`: the app (Vite + React), built into the proxy image at `/quiz-app`.
+  See quiz/README.md for development.
+- `services/quiz-auth/`: the login page and session check. Caddy sends every
+  `/quiz/*` request through `forward_auth` to it, except the login page.
+  See services/quiz-auth/README.md.
+- Photos and `catalogue.json` come from `tools/car-catalogue/` (blurred,
+  reviewed Wikimedia Commons photos; see its README). They are not in git:
+  compose mounts `QUIZ_DATA_DIR` read-only into Caddy at `/quiz-data`
+  (default `tools/car-catalogue/data/export`, the pipeline's output).
+
+Locally the quiz is at http://localhost:8080/quiz/ once `.env` has a
+`QUIZ_PASSWORD_HASH` and `QUIZ_SECRET`. Make both with:
+
+```
+python3 services/quiz-auth/hash_password.py --secret
+```
+
+Without them the quiz stays locked.
+
+Production:
+
+- New photos: run the pipeline's `export.py`, then `deploy/sync-quiz-data.sh`
+  on the pipeline machine. It copies the export to `/home/ubuntu/quiz-data`
+  over SSH and is live at once, with no redeploy.
+- New password: put a new `QUIZ_PASSWORD_HASH` into the server's `.env`, then
+  `docker compose up -d quiz-auth`. This logs every session out.

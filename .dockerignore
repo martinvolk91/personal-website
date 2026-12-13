@@ -6,3 +6,6 @@ services/*/artifacts
 **/__pycache__
 **/.venv
 tools
+quiz/dist
+quiz/test-results
+quiz/playwright-report

@@ -15,8 +15,13 @@ services:
       # Certificates, ACME account and keys; must survive restarts and rebuilds.
       - caddy_data:/data
       - caddy_config:/config
+      # Quiz catalogue and photos, not in git. Locally the car-catalogue
+      # pipeline's export folder; on the server a copy that
+      # deploy/sync-quiz-data.sh keeps up to date (QUIZ_DATA_DIR in .env).
+      - ${QUIZ_DATA_DIR:-./tools/car-catalogue/data/export}:/quiz-data:ro
     depends_on:
       - movie-recommender
+      - quiz-auth
     restart: unless-stopped
 
   movie-recommender:
@@ -25,6 +30,18 @@ services:
       dockerfile: services/movie-recommender/Dockerfile
     volumes:
       - ./services/movie-recommender/artifacts:/app/artifacts:ro
+    restart: unless-stopped
+
+  # Password login for /quiz/. Without QUIZ_PASSWORD_HASH and QUIZ_SECRET
+  # (see .env.example) it runs but refuses every login: the quiz stays locked.
+  quiz-auth:
+    build:
+      context: .
+      dockerfile: services/quiz-auth/Dockerfile
+    environment:
+      QUIZ_PASSWORD_HASH: ${QUIZ_PASSWORD_HASH:-}
+      QUIZ_SECRET: ${QUIZ_SECRET:-}
+      QUIZ_SESSION_DAYS: ${QUIZ_SESSION_DAYS:-60}
     restart: unless-stopped
 
 volumes:
