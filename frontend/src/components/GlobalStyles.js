@@ -59,6 +59,12 @@ a:hover {
   padding: var(--nav-height) 0;
 }
 
+/* Home page sections that sit close together instead of filling the screen */
+.section.compact {
+  min-height: 0;
+  padding: 4rem 0 1rem;
+}
+
 .title {
     font-family: "Permanent Marker";
 }

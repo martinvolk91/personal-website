@@ -18,7 +18,7 @@ const StyledAboutMe = styled.section`
 export default function AboutMe() {
     return (
         <Element name={"About"} id="about">
-            <StyledAboutMe className="section">
+            <StyledAboutMe className="section compact">
                 <Container className="text-center">
                     <Title>
                         <h2>About Me</h2>

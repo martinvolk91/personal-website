@@ -59,8 +59,8 @@ export const aboutMe = (
 
 /* Interests
  **************************************************************
-  Each tile opens a panel with its summary. Optional fields:
-  details (more text or JSX) and link ({url, label}).
+  Each interest shows its name with the summary below it. Optional field:
+  link ({url, label}), shown after the summary.
   Icons - https://icon-sets.iconify.design/
 */
 export const interestData = [
