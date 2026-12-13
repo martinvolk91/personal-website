@@ -41,13 +41,13 @@ export const aboutMe = (
     <>
         <p>
             Hi, I'm Martin. I'm a computer scientist at heart, and I work as a data scientist and software
-            developer. I studied computer science at the University of Ljubljana and went on to study
-            cognitive science at master's level.
+            developer. I studied computer science at the University of Ljubljana and later started a master's
+            in cognitive science, focusing on cognitive psychology, though I never finished it.
         </p>
         <p>
             I spent seven years at an international online sports entertainment company, first in business
             intelligence and analytics, and later building recommender systems and machine learning models
-            for CRM and personalisation. For the last three years I've worked at a
+            for CRM and personalisation. Since February 2024 I've been working at a
             B2B company that provides analytics solutions to online casinos and mobile game studios.
         </p>
         <p>
