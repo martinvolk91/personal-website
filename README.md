@@ -10,6 +10,7 @@ frontend/                      Create React App site (see frontend/README.md, fr
 services/movie-recommender/    Flask API: POST /api/movies/recommend (implicit ALS model)
   artifacts/                   gitignored: model .pkl and movies.parquet
 proxy/                         Caddyfile + Dockerfile that builds the frontend and proxies /api
+deploy/                        automatic deploys (deploy.sh + systemd timer) and server first-boot setup
 docker-compose.yml
 .env.example                   template for .env (gitignored)
 ```
@@ -40,25 +41,15 @@ frontend/package.json).
 
 ## Production
 
-On the server:
+The site runs on an AWS Lightsail instance (`martinvolk-web`: Ubuntu 24.04,
+2 GB, eu-west-1) with a static IP; DNS is in Route 53. The checkout is
+`/home/ubuntu/personal-website`, with this `.env`:
 
-1. Point DNS at the server: A records for `martinvolk.me` and
-   `www.martinvolk.me` (plus AAAA records if it has IPv6).
-2. Open ports 80 (TCP) and 443 (TCP and UDP, UDP is for HTTP/3) in the
-   firewall.
-3. Put the artifacts in place (see below) and create `.env` with:
-
-   ```
-   HTTP_PORT=80
-   HTTPS_PORT=443
-   SITE_ADDRESS="martinvolk.me, www.martinvolk.me"
-   ```
-
-4. Start everything:
-
-   ```
-   docker compose up -d --build
-   ```
+```
+HTTP_PORT=80
+HTTPS_PORT=443
+SITE_ADDRESS="martinvolk.me, www.martinvolk.me"
+```
 
 Caddy obtains the HTTPS certificates itself on first start (DNS and port 80/443
 must already be in place) and renews them automatically. They are stored in
@@ -68,6 +59,46 @@ Let's Encrypt rate limits. `www.martinvolk.me` redirects to `martinvolk.me`.
 
 Health check: `GET https://martinvolk.me/api/movies/health`.
 
+### Deploys
+
+Pushing to `main` deploys automatically, usually within 2-3 minutes.
+`site-deploy.timer` runs `deploy/deploy.sh` every 2 minutes. If `origin/main`
+has moved, it updates the checkout, runs `docker compose up -d --build`, and
+checks that every service is running and the recommender health check
+answers. If that fails, it rolls back to the previous commit and skips the
+failed commit until the next push. The server pulls from GitHub, so GitHub
+needs no access to the server.
+
+On the server:
+
+- deploy log: `journalctl -u site-deploy -n 50`
+- check for a new commit now: `sudo systemctl start site-deploy`
+- redeploy the current commit, e.g. to retry a failed one: `deploy/deploy.sh --force`
+
+Changes to `deploy/systemd/*` only take effect after copying them to
+`/etc/systemd/system/` and running `sudo systemctl daemon-reload`.
+
+### Rebuilding the server
+
+1. Create a Lightsail Ubuntu 24.04 instance with `deploy/server-setup.sh` as
+   its launch script, after putting your SSH public key into it. Attach a
+   static IP. Firewall: 80/tcp and 443/tcp+udp open to all, 22 only from your
+   own IP.
+2. On the server: `git clone https://github.com/martinvolk91/personal-website.git`
+3. Download the artifacts (see below) into `services/movie-recommender/artifacts/`.
+   From a machine with AWS access, `aws s3 presign s3://martinvolk-site-artifacts/movie-recommender/<file> --expires-in 900`
+   gives a short-lived URL to `curl -o` on the server, so no AWS key is needed there.
+4. Create `.env` as above and run `docker compose up -d --build`.
+5. Install the deploy timer:
+
+   ```
+   sudo cp deploy/systemd/site-deploy.* /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now site-deploy.timer
+   ```
+
+6. Point the A records for `martinvolk.me` and `www.martinvolk.me` at the new static IP.
+
 ## Model artifacts
 
 `services/movie-recommender/artifacts/` must contain:
@@ -75,10 +106,10 @@ Health check: `GET https://martinvolk.me/api/movies/health`.
 - `movielens_implicit_cpu_v02.pkl`: the trained implicit ALS model
 - `movies.parquet`: movie_id -> title lookup
 
-Both currently come from the old flask-portfolio repo. They are not committed
-or baked into the image; compose mounts the directory read-only at
-`/app/artifacts`. The service reads `MODEL_PATH` and `MOVIES_PATH` if set.
-The plan is to fetch them from S3 later.
+They are not committed or baked into the image; compose mounts the directory
+read-only at `/app/artifacts`. The service reads `MODEL_PATH` and
+`MOVIES_PATH` if set. The originals are kept in the private, versioned S3
+bucket `martinvolk-site-artifacts` under `movie-recommender/`.
 
 The pickle only loads with the pinned library versions in
 services/movie-recommender/requirements.txt (implicit 0.7.1, numpy 1.25,
