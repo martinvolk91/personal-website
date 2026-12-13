@@ -1,6 +1,5 @@
 import React from "react";
 import {useAppContext} from "./appContext";
-//import {fetchGitHubReops} from "./pages/myProjectsSlice";
 import {BrowserRouter, Routes, Route} from "react-router-dom";
 import {Element} from "react-scroll";
 import {ThemeProvider} from "styled-components";
@@ -14,6 +13,7 @@ import NavBar from "./components/NavBar";
 import Home from "./pages/Home";
 import MyProjects from "./pages/MyProjects";
 import MovieRecommender from "./pages/MovieRecommender";
+import ProjectDetail from "./pages/ProjectDetail";
 import NotFound from "./pages/NotFound";
 
 const darkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -38,7 +38,6 @@ export default function App() {
             const updateTheme = () =>
                 darkMode ? setTheme("dark") : setTheme("light");
             updateTheme();
-//            dispatch(fetchGitHubReops());
         },
         [setTheme]
     );
@@ -61,9 +60,8 @@ export default function App() {
                     <Route exact path="/" element={<Home/>}/>
                     <Route path="/My-Projects" element={<MyProjects/>}/>
                     <Route path="/MovieRecommender" element={<MovieRecommender/>}/>
+                    <Route path="/projects/:slug" element={<ProjectDetail/>}/>
                     <Route path="*" element={<NotFound/>}/>
-                </Routes>
-                <Routes>
                 </Routes>
             </ThemeProvider>
         </BrowserRouter>

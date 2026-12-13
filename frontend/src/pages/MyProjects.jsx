@@ -1,54 +1,184 @@
 import React from "react";
 import {useSelector} from "react-redux";
-import {selectData as homeData} from "../pages/homeSlice";
-import {selectData, selectError, selectIsLoading} from "./myProjectsSlice";
+import {Link} from "react-router-dom";
+import {selectData} from "./homeSlice";
 import styled from "styled-components";
-// Icons
-import {Icon} from "@iconify/react";
+// Data
+import {projects} from "../projects";
 // Components
-import {
-    Col,
-    Container,
-    FormControl,
-    InputGroup,
-    Pagination,
-    Row,
-} from "react-bootstrap";
-import {
-    BackToTop,
-    Title,
-    Loading,
-} from "../components/globalStyledComponents";
-import StyledCard from "../components/StyledCard";
+import {Container} from "react-bootstrap";
+import {BackToTop, Title} from "../components/globalStyledComponents";
 import Footer from "../components/Footer";
+
+const light = ({theme}) => theme.name === "light";
 
 const StyledSection = styled.section`
   min-height: calc(100vh - var(--min-footer-height) - var(--nav-height));
+  padding: 3rem 0 5rem;
 
-  .input-group {
-    max-width: 90vw;
+  .project-list {
+    max-width: 62rem;
+    margin: 1rem auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+`;
+
+export const StyledTags = styled.ul`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    background: ${(p) => (light(p) ? "rgba(49, 110, 126, 0.1)" : "rgba(97, 219, 251, 0.12)")};
+    color: ${(p) => (light(p) ? "var(--primary-dark)" : "var(--primary-light)")};
+  }
+`;
+
+export const StyledButtons = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  .btn {
+    padding: 0.5rem 1.15rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
   }
 
-  .row {
-    min-height: var(--card-height);
+  .btn-project {
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: #27272a;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--primary-light);
+      border-color: var(--primary-light);
+      color: #27272a;
+    }
   }
 
-  @media screen and (min-width: 800px) {
-    .input-group {
-      width: 75%;
+  .btn-project-outline {
+    background: transparent;
+    border: 1px solid ${(p) => (light(p) ? "rgba(69, 65, 60, 0.35)" : "rgba(251, 253, 255, 0.35)")};
+    color: ${({theme}) => theme.color};
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--primary);
+      color: ${({theme}) => theme.color};
     }
   }
 `;
 
+// Internal demos (e.g. "/MovieRecommender") use the router, external ones a plain link
+export function DemoLink({href, className, children}) {
+    if (/^https?:\/\//.test(href)) {
+        return <a href={href} className={className}>{children}</a>;
+    }
+    return <Link to={href} className={className}>{children}</Link>;
+}
+
+const StyledProjectCard = styled.article`
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid ${(p) => (light(p) ? "rgba(69, 65, 60, 0.14)" : "rgba(251, 253, 255, 0.12)")};
+  background: ${(p) => (light(p) ? "rgba(255, 255, 255, 0.6)" : "rgba(255, 255, 255, 0.04)")};
+  box-shadow: ${(p) => (light(p) ? "0 1px 3px rgba(69, 65, 60, 0.08)" : "none")};
+
+  .project-image {
+    width: 100%;
+    height: 12rem;
+    object-fit: cover;
+    background: ${(p) => (light(p) ? "#fff" : "#1f1f22")};
+  }
+
+  .project-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.5rem;
+  }
+
+  .project-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .project-tagline {
+    margin: 0.35rem 0 0;
+    font-size: 1.05rem;
+    opacity: 0.85;
+  }
+
+  .project-summary {
+    margin: 0;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+
+  @media screen and (min-width: 768px) {
+    flex-direction: row;
+
+    .project-image {
+      width: 16rem;
+      height: auto;
+      min-height: 100%;
+      flex-shrink: 0;
+    }
+
+    .project-body {
+      padding: 1.75rem 2rem;
+    }
+  }
+`;
+
+function ProjectCard({project}) {
+    const {slug, title, tagline, summary, image, tags, demo} = project;
+    return (
+        <StyledProjectCard>
+            {image && <img src={image} alt="" className="project-image"/>}
+            <div className="project-body">
+                <div>
+                    <h3 className="project-title">{title}</h3>
+                    {tagline && <p className="project-tagline">{tagline}</p>}
+                </div>
+                {tags && tags.length > 0 && (
+                    <StyledTags aria-label="Tags">
+                        {tags.map((tag) => <li key={tag}>{tag}</li>)}
+                    </StyledTags>
+                )}
+                {summary && <p className="project-summary">{summary}</p>}
+                <StyledButtons className="mt-auto pt-1">
+                    <Link to={`/projects/${slug}`} className="btn btn-project">
+                        How it works
+                    </Link>
+                    {demo && (
+                        <DemoLink href={demo} className="btn btn-project-outline">
+                            Try the demo
+                        </DemoLink>
+                    )}
+                </StyledButtons>
+            </div>
+        </StyledProjectCard>
+    );
+}
+
 export default function MyProjects() {
-    const [searchInput, setSearchInput] = React.useState("");
-    const [filteredResults, setFilteredResults] = React.useState([]);
-    const [pageItems, setPageItems] = React.useState([]);
-    const [activePage, setActivePage] = React.useState(1);
-    const isLoading = useSelector(selectIsLoading);
-    const error = useSelector(selectError);
-    const data = useSelector(selectData);
-    const {name} = useSelector(homeData);
+    const {name} = useSelector(selectData);
 
     React.useEffect(
         function () {
@@ -57,220 +187,29 @@ export default function MyProjects() {
         [name]
     );
 
-    React.useEffect(
-        function () {
-            if (searchInput !== "") {
-                const filteredData = data.filter((item) => {
-                    return item.name.toLowerCase().includes(searchInput.toLowerCase());
-                });
-                const tempPageItems = [];
-                for (
-                    let number = 1;
-                    number <= Math.ceil(filteredData.length / 6);
-                    number++
-                ) {
-                    tempPageItems.push(
-                        <Pagination.Item
-                            key={number}
-                            active={number === activePage}
-                            onClick={() => setActivePage(number)}
-                        >
-                            {number}
-                        </Pagination.Item>
-                    );
-                    setPageItems([...tempPageItems]);
-                }
-                if (activePage === 1) {
-                    setFilteredResults(filteredData.slice(0, 6));
-                } else {
-                    setFilteredResults(
-                        filteredData.slice((activePage - 1) * 6, (activePage - 1) * 6 + 6)
-                    );
-                }
-            } else {
-                const tempPageItems = [];
-                for (let number = 1; number <= Math.ceil(data.length / 6); number++) {
-                    tempPageItems.push(
-                        <Pagination.Item
-                            key={number}
-                            active={number === activePage}
-                            onClick={() => setActivePage(number)}
-                        >
-                            {number}
-                        </Pagination.Item>
-                    );
-                    setPageItems([...tempPageItems]);
-                }
-                if (activePage === 1) {
-                    setFilteredResults(data.slice(0, 6));
-                } else {
-                    setFilteredResults(
-                        data.slice((activePage - 1) * 6, (activePage - 1) * 6 + 6)
-                    );
-                }
-            }
-        },
-        [searchInput, data, pageItems.length, activePage]
+    return (
+        <>
+            <main>
+                <StyledSection>
+                    <Container className="d-flex">
+                        <Title>
+                            <h2>
+                                My Projects
+                            </h2>
+                            <div className="underline"></div>
+                        </Title>
+                    </Container>
+                    <Container>
+                        <div className="project-list">
+                            {projects.map((project) => (
+                                <ProjectCard key={project.slug} project={project}/>
+                            ))}
+                        </div>
+                    </Container>
+                </StyledSection>
+            </main>
+            <BackToTop home={"Home"}/>
+            <Footer/>
+        </>
     );
-
-    React.useEffect(
-        function () {
-            // Anytime the search input changes set the active page back to 1
-            setActivePage(1);
-        },
-        [searchInput]
-    );
-
-    if (isLoading) {
-        return (
-            <>
-                <main>
-                    <StyledSection className="d-flex flex-column justify-content-center">
-                        <Container className="d-flex">
-                            <Title>
-                                <h2>
-                                    My Projects
-                                </h2>
-                                <div className="underline"></div>
-                            </Title>
-                        </Container>
-                        <Loading/>
-                    </StyledSection>
-                </main>
-                <Footer/>
-            </>
-        );
-    } else if (error) {
-        return (
-            <>
-                <main>
-                    <StyledSection className="d-flex flex-column justify-content-center">
-                        <Container className="d-flex">
-                            <Title>
-                                <h2>
-                                    My Projects
-                                </h2>
-                                <div className="underline"></div>
-                            </Title>
-                        </Container>
-                        <h2 className="my-5 text-center">{error}</h2>
-                    </StyledSection>
-                </main>
-                <Footer/>
-            </>
-        );
-    } else {
-        return (
-            <>
-                <main>
-                    <StyledSection className="d-flex flex-column justify-content-center">
-                        <Container className="d-flex">
-                            <Title>
-                                <h2>
-                                    My Projects
-                                </h2>
-                                <div className="underline"></div>
-                            </Title>
-                        </Container>
-                        <Container>
-                            <InputGroup className="mx-auto mb-3">
-                                <InputGroup.Text id="search">
-                                    <Icon icon="ic:round-search"/>
-                                </InputGroup.Text>
-                                <FormControl
-                                    placeholder="Project name"
-                                    aria-label="Search projects"
-                                    aria-describedby="search"
-                                    onChange={(e) => setSearchInput(e.currentTarget.value)}
-                                />
-                            </InputGroup>
-                            <Row
-                                xs={1}
-                                md={2}
-                                lg={3}
-                                className="g-4 justify-content-center row"
-                            >
-                                {searchInput.length > 0
-                                    ? filteredResults.map(function ({
-                                                                        id,
-                                                                        image,
-                                                                        name,
-                                                                        description,
-                                                                        html_url,
-                                                                        homepage,
-                                                                    }) {
-                                        return (
-                                            <Col>
-                                                <StyledCard
-                                                    key={id}
-                                                    image={image}
-                                                    name={name}
-                                                    description={description}
-                                                    url={html_url}
-                                                    demo={homepage}
-                                                />
-                                            </Col>
-                                        );
-                                    })
-                                    : filteredResults.map(function ({
-                                                                        id,
-                                                                        image,
-                                                                        name,
-                                                                        description,
-                                                                        html_url,
-                                                                        homepage,
-                                                                    }) {
-                                        return (
-                                            <Col>
-                                                <StyledCard
-                                                    key={id}
-                                                    image={image}
-                                                    name={name}
-                                                    description={description}
-                                                    url={html_url}
-                                                    demo={homepage}
-                                                />
-                                            </Col>
-                                        );
-                                    })}
-                            </Row>
-                            <Container className="d-flex justify-content-center mt-4">
-                                {pageItems.length <= 2 ? (
-                                    <Pagination size="lg" className="mb-4">
-                                        {pageItems}
-                                    </Pagination>
-                                ) : (
-                                    <Pagination className="mb-5">
-                                        <Pagination.Prev
-                                            onClick={() =>
-                                                activePage === 1
-                                                    ? setActivePage(pageItems.length)
-                                                    : setActivePage(activePage - 1)
-                                            }
-                                        />
-                                        {pageItems[0]}
-                                        <Pagination.Ellipsis/>
-                                        <Pagination.Item active={true}>
-                                            {activePage}
-                                        </Pagination.Item>
-                                        <Pagination.Ellipsis/>
-                                        {pageItems[pageItems.length - 1]}
-                                        <Pagination.Next
-                                            onClick={() =>
-                                                activePage === pageItems.length
-                                                    ? setActivePage(1)
-                                                    : setActivePage(activePage + 1)
-                                            }
-                                        />
-                                    </Pagination>
-                                )}
-                            </Container>
-                        </Container>
-                    </StyledSection>
-                </main>
-                <BackToTop home={"Home"}/>
-                <Footer/>
-            </>
-        );
-    }
 }

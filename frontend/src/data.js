@@ -1,17 +1,12 @@
 // Icons - https://icon-sets.iconify.design/
 import {Icon} from "@iconify/react";
 
-// Projects Images (add your images to the images directory and import below)
-import Logo from "./images/logo.svg";
-
 // Hero Images (add your images to the /images directory with the same names)
 //import HeroLight from "./images/hero-light.jpg";
 //import HeroDark from "./images/hero-dark.jpg";
 
 import ViennaLight from "./images/vienna-light.jpg";
 import ViennaDark from "./images/vienna-dark.jpg";
-
-import Movie from "./images/movie.jpg";
 
 // If you change the import names above then you need to change the export names below
 //export {HeroLight as Light};
@@ -20,12 +15,6 @@ export {ViennaLight as Light};
 export {ViennaDark as Dark};
 
 
-
-/* START HERE
- **************************************************************
-  Add your GitHub username (string - "YourUsername") below.
-*/
-export const githubUsername = "martinvolk91";
 
 // Navbar Logo image
 export const navLogo = undefined;
@@ -110,32 +99,3 @@ export const interestData = [
 
 // Resume link (string - "https://YourResumeUrl") - I am using CloudFront to share my resume (https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
 export const resume = null;
-
-/* Projects
- ************************************************************** 
-  List the repo names (string - "your-repo-name") you want to include (they will be sorted alphabetically). If empty, only the first 3 will be included.
-*/
-export const filteredProjects = ["example-1", "example-2", "example-3"];
-
-// Replace the defualt GitHub image for matching repos below (images imported above - lines 4-5)
-export const projectCardImages = [
-    {
-        name: "example-1",
-        image: Logo,
-    },
-];
-
-export const projectData = [
-    {
-        image: Movie,
-        name: 'Movie Recommender',
-        description: "A movie recommender system based on the MovieLens 25M dataset.",
-        homepage: "/MovieRecommender",
-//        html_url: "https://www.bing.com",
-    },
-//    {
-//        name: 'repo2',
-        // other properties
-//    },
-    // Add more data as needed
-];

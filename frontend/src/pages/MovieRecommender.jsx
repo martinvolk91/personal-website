@@ -12,6 +12,7 @@ import {
     Button
 } from "react-bootstrap";
 import {Icon} from "@iconify/react";
+import {Link} from "react-router-dom";
 import {Title} from "../components/globalStyledComponents";
 
 const ListsContainer = styled.div`
@@ -256,6 +257,9 @@ function ImplicitMovieRecommend() {
 
     return (
         <>
+            <p className="small text-end mx-3 mt-2 mb-0">
+                <Link to="/projects/movie-recommender">How does it work?</Link>
+            </p>
             <ListsContainer>
                 <ListWrapper>
                     <Title>
