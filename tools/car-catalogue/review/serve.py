@@ -1,6 +1,6 @@
-"""Interactive review UI (stage 4): python review/serve.py [--port 8765]
+"""Interactive review UI (stage 4): python review/serve.py [--port 8790] [--host 127.0.0.1]
 
-Local web server on 127.0.0.1 only. Shows the blurred images per class, lets a
+Local web server (127.0.0.1 by default). Shows the blurred images per class, lets a
 person confirm or correct class, view, colour and blur, and saves the record's
 `review` key on every action. The raw (unblurred) image is served for the
 side-by-side check only, and only to this machine.
@@ -309,18 +309,21 @@ def accept_unflagged(ids: list[str]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=int(os.environ.get("REVIEW_PORT", 8790)))
+    ap.add_argument("--host", default=os.environ.get("REVIEW_HOST", HOST),
+                    help="address to listen on (default 127.0.0.1; the Docker image uses 0.0.0.0 "
+                         "and publishes the port on the host's 127.0.0.1 only)")
     ap.add_argument("--open", action="store_true", help="open the browser")
     args = ap.parse_args()
     if not common.MANIFEST.exists():
         sys.exit(f"no manifest at {common.MANIFEST}")
     store.get()
     try:
-        server = ThreadingHTTPServer((HOST, args.port), Handler)
+        server = ThreadingHTTPServer((args.host, args.port), Handler)
     except OSError as exc:
-        sys.exit(f"cannot listen on {HOST}:{args.port} ({exc.strerror}); try --port {args.port + 1}")
+        sys.exit(f"cannot listen on {args.host}:{args.port} ({exc.strerror}); try --port {args.port + 1}")
     server.daemon_threads = True
-    url = f"http://{HOST}:{args.port}/"
+    url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '::') else args.host}:{args.port}/"
     print(f"review UI on {url}  (data: {common.DATA}, Ctrl+C to stop)")
     if args.open:
         webbrowser.open(url)

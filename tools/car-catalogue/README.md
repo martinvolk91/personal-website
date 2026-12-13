@@ -36,7 +36,7 @@ python ingest.py [--classes a,b] [--per-class 80]   # Commons API is slow on pur
 python blur.py                                       # about 1-3 s per image on the GPU
 python label.py                                      # about 0.4 s per image
 python review/sheets.py --flagged                    # contact sheets in data/review/sheets/
-python review/serve.py --port 8766                   # review UI on http://127.0.0.1:8766 (press ? for keys)
+python review/serve.py                               # review UI on http://127.0.0.1:8790 (press ? for keys)
 python review/apply.py decisions.json                # bulk decisions from a file
 python review/status.py
 python export.py                                     # writes data/export/
@@ -44,6 +44,23 @@ python export.py                                     # writes data/export/
 
 Run the stages one after another, not in parallel: each saves the whole
 manifest when it finishes.
+
+### Review UI in Docker / DockMaster
+
+The review UI also runs as a container (`review/Dockerfile`,
+`docker-compose.review.yml`), with `data/` mounted and the port published on
+127.0.0.1 only:
+
+```
+docker compose -f docker-compose.review.yml up -d --build   # http://localhost:8790
+docker compose -f docker-compose.review.yml down
+```
+
+In DockMaster it is the configuration `car-catalogue-review` (target
+`nitrogen-remote`, build always, detached): start and stop it there. From
+another machine, open it through `ssh -L 8790:localhost:8790 nitrogen-remote`.
+Don't run it from the venv and from Docker at the same time: both write the
+manifest.
 
 Accepting a photo records the sha256 of its blurred file (`review.blur_sha256`).
 If `blur.py --force` later rewrites that file, export skips the photo until it

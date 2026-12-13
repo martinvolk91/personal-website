@@ -1,0 +1,22 @@
+# Review UI for the car catalogue, runnable with DockMaster or plain Docker:
+#   docker compose -f docker-compose.review.yml up -d --build
+# Then open http://localhost:8790 (from another machine through an SSH tunnel:
+#   ssh -L 8790:localhost:8790 nitrogen-remote).
+# The port is published on this machine's 127.0.0.1 only: the UI can show the
+# unblurred originals for comparison, so it must never be reachable from outside.
+name: car-catalogue-review
+
+services:
+  review:
+    build:
+      context: .
+      dockerfile: review/Dockerfile
+    image: car-catalogue-review:local
+    # Run as martin2 (uid/gid 1001), who owns data/, so the manifest and
+    # thumbnails it writes keep the right owner.
+    user: "1001:1001"
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:${REVIEW_PORT:-8790}:8790"
+    restart: "no"

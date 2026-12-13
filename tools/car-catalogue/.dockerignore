@@ -1,0 +1,7 @@
+# Keep the build context small: the review image needs only common.py,
+# classes.json and review/. data/ (hundreds of MB, incl. unblurred originals)
+# is mounted at runtime, never copied into an image.
+data
+.venv
+**/__pycache__
+**/*.pyc
