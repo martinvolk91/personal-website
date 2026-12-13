@@ -89,8 +89,7 @@ function ImplicitMovieRecommend() {
             movie_ids: movieIds,
         };
         setTimeout(() => {
-            fetch('http://www.martinvolk.me:8080/api/recommend', {
-//        fetch('http://localhost:5000/api/recommend', {
+            fetch('/api/movies/recommend', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

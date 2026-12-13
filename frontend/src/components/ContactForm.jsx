@@ -14,7 +14,7 @@ export default function ContactForm() {
     const {theme} = useAppContext();
 
     async function postData(data) {
-        const response = await fetch('http://www.martinvolk.me:8080/api/contact', {
+        const response = await fetch('/api/contact', {
             method: "POST",
             body: JSON.stringify(data),
             headers: {

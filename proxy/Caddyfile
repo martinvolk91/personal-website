@@ -1,0 +1,19 @@
+# ":80" locally; set SITE_ADDRESS to the real domain in production and
+# Caddy will obtain HTTPS certificates automatically.
+{$SITE_ADDRESS::80} {
+	handle /api/movies/* {
+		reverse_proxy movie-recommender:8000
+	}
+
+	handle /api/contact* {
+		reverse_proxy contact:8000
+	}
+
+	# React single-page app: unknown paths fall back to index.html so
+	# client-side routes (e.g. /My-Projects) survive a refresh.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,7 @@
+.git
+.env
+**/node_modules
+frontend/build
+services/*/artifacts
+**/__pycache__
+**/.venv

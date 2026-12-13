@@ -1,8 +1,9 @@
 {
-  "name": "github-react-portfolio-template",
+  "name": "personal-website",
   "homepage": "http://www.martinvolk.me/",
   "version": "0.1.0",
   "private": true,
+  "proxy": "http://localhost:8080",
   "dependencies": {
     "@iconify/react": "^4.1.0",
     "@reduxjs/toolkit": "^1.9.5",
