@@ -1,0 +1,17 @@
+# Install torch/torchvision first from the CUDA index (see README), then:
+transformers>=4.56
+accelerate
+sentencepiece
+protobuf
+pillow>=11.3
+opencv-python-headless
+numpy
+scikit-learn
+scikit-image
+requests
+tqdm
+onnxruntime-gpu
+huggingface_hub
+# blur stage
+open-image-models[onnx-gpu]==0.6.0
+fast-plate-ocr[onnx-gpu]==1.1.0

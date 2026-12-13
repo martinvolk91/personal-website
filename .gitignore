@@ -31,3 +31,7 @@ __pycache__/
 
 # model artifacts (copied/downloaded separately, never committed)
 services/*/artifacts/
+
+# car-catalogue pipeline: data holds unblurred originals; never commit
+tools/car-catalogue/data/
+tools/car-catalogue/.venv/

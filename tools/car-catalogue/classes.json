@@ -1,0 +1,47 @@
+[
+  {
+    "id": "vw-golf-7",
+    "make": "Volkswagen",
+    "model": "Golf",
+    "generation": "VII",
+    "years": "2012–2020",
+    "commons_categories": ["Category:Volkswagen Golf VII"],
+    "aliases": ["VW Golf 7", "Golf 7", "Golf VII", "Golf Mk7", "Golf 7.5"]
+  },
+  {
+    "id": "vw-golf-8",
+    "make": "Volkswagen",
+    "model": "Golf",
+    "generation": "VIII",
+    "years": "seit 2019",
+    "commons_categories": ["Category:Volkswagen Golf VIII"],
+    "aliases": ["VW Golf 8", "Golf 8", "Golf VIII", "Golf Mk8"]
+  },
+  {
+    "id": "vw-polo-6",
+    "make": "Volkswagen",
+    "model": "Polo",
+    "generation": "VI",
+    "years": "seit 2017",
+    "commons_categories": ["Category:Volkswagen Polo VI"],
+    "aliases": ["VW Polo 6", "Polo 6", "Polo VI", "Polo AW"]
+  },
+  {
+    "id": "skoda-octavia-4",
+    "make": "Škoda",
+    "model": "Octavia",
+    "generation": "IV",
+    "years": "seit 2019",
+    "commons_categories": ["Category:Škoda Octavia IV"],
+    "aliases": ["Skoda Octavia 4", "Octavia 4", "Octavia IV", "Octavia NX"]
+  },
+  {
+    "id": "bmw-3-g20",
+    "make": "BMW",
+    "model": "3er",
+    "generation": "G20/G21",
+    "years": "seit 2018",
+    "commons_categories": ["Category:BMW G20", "Category:BMW G21"],
+    "aliases": ["BMW 3er", "3er", "3 Series", "G20", "G21", "320d", "330i", "330e"]
+  }
+]

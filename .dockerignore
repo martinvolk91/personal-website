@@ -5,3 +5,4 @@ frontend/build
 services/*/artifacts
 **/__pycache__
 **/.venv
+tools
