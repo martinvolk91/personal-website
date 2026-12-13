@@ -45,8 +45,9 @@ export const aboutMe = (
             cognitive science at master's level.
         </p>
         <p>
-            For seven years I built recommender systems and other machine learning products for an
-            international online sports entertainment company. For the last three years I've worked at a
+            I spent seven years at an international online sports entertainment company, first in business
+            intelligence and analytics, and later building recommender systems and machine learning models
+            for CRM and personalisation. For the last three years I've worked at a
             B2B company that provides analytics solutions to online casinos and mobile game studios.
         </p>
         <p>
@@ -103,7 +104,7 @@ export const interestData = [
         id: "recommender-systems",
         name: "Recommender Systems",
         icon: "mdi:matrix",
-        summary: "Matching people with things they will like. I have spent most of my career building recommendation and personalisation systems.",
+        summary: "Matching people with things they will like. I have built recommendation and personalisation systems in production for several years.",
     },
 ];
 
