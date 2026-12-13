@@ -3,10 +3,18 @@ services:
     build:
       context: .
       dockerfile: proxy/Dockerfile
+    # Locally http://localhost:8080 (HTTPS is not served, so 8443 stays idle).
+    # In production .env sets HTTP_PORT=80 and HTTPS_PORT=443.
     ports:
-      - "8080:80"
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+      - "${HTTPS_PORT:-8443}:443/udp" # HTTP/3
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      # Certificates, ACME account and keys; must survive restarts and rebuilds.
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
       - movie-recommender
     restart: unless-stopped
@@ -18,3 +26,7 @@ services:
     volumes:
       - ./services/movie-recommender/artifacts:/app/artifacts:ro
     restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

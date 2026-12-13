@@ -1,11 +1,5 @@
 import React from "react";
 import {useAppContext} from "./appContext";
-import {useDispatch, useSelector} from "react-redux";
-import {
-    fetchGitHubInfo,
-    selectError,
-    selectIsLoading,
-} from "./pages/homeSlice";
 //import {fetchGitHubReops} from "./pages/myProjectsSlice";
 import {BrowserRouter, Routes, Route} from "react-router-dom";
 import {Element} from "react-scroll";
@@ -13,8 +7,6 @@ import {ThemeProvider} from "styled-components";
 // Data
 import {navLogo} from "./data";
 // Components
-import {Container} from "react-bootstrap";
-import {Loading} from "./components/globalStyledComponents";
 import ScrollToTop from "./components/ScrollToTop";
 import GlobalStyles from "./components/GlobalStyles";
 import NavBar from "./components/NavBar";
@@ -40,19 +32,15 @@ const themes = {
 
 export default function App() {
     const {theme, setTheme} = useAppContext();
-    const isLoading = useSelector(selectIsLoading);
-    const error = useSelector(selectError);
-    const dispatch = useDispatch();
 
     React.useEffect(
         function () {
             const updateTheme = () =>
                 darkMode ? setTheme("dark") : setTheme("light");
             updateTheme();
-            dispatch(fetchGitHubInfo());
 //            dispatch(fetchGitHubReops());
         },
-        [setTheme, dispatch]
+        [setTheme]
     );
 
     window
@@ -61,43 +49,23 @@ export default function App() {
             e.matches ? setTheme("dark") : setTheme("light")
         );
 
-    if (isLoading) {
-        return (
+    return (
+        <BrowserRouter>
             <ThemeProvider theme={themes[theme]}>
+                <ScrollToTop/>
                 <GlobalStyles/>
-                <Container className="d-flex vh-100 align-items-center">
-                    <Loading/>
-                </Container>
+                <Element name={"Home"} id="home">
+                    <NavBar Logo={navLogo}/>
+                </Element>
+                <Routes>
+                    <Route exact path="/" element={<Home/>}/>
+                    <Route path="/My-Projects" element={<MyProjects/>}/>
+                    <Route path="/MovieRecommender" element={<MovieRecommender/>}/>
+                    <Route path="*" element={<NotFound/>}/>
+                </Routes>
+                <Routes>
+                </Routes>
             </ThemeProvider>
-        );
-    } else if (error) {
-        return (
-            <ThemeProvider theme={themes[theme]}>
-                <GlobalStyles/>
-                <Container className="d-flex vh-100 align-items-center justify-content-center">
-                    <h2>{error}</h2>
-                </Container>
-            </ThemeProvider>
-        );
-    } else {
-        return (
-            <BrowserRouter>
-                <ThemeProvider theme={themes[theme]}>
-                    <ScrollToTop/>
-                    <GlobalStyles/>
-                    <Element name={"Home"} id="home">
-                        <NavBar Logo={navLogo}/>
-                    </Element>
-                    <Routes>
-                        <Route exact path="/" element={<Home/>}/>
-                        <Route path="/My-Projects" element={<MyProjects/>}/>
-                        <Route path="/MovieRecommender" element={<MovieRecommender/>}/>
-                        <Route path="*" element={<NotFound/>}/>
-                    </Routes>
-                    <Routes>
-                    </Routes>
-                </ThemeProvider>
-            </BrowserRouter>
-        );
-    }
+        </BrowserRouter>
+    );
 }

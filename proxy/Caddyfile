@@ -1,6 +1,16 @@
-# ":80" locally; set SITE_ADDRESS to the real domain in production and
-# Caddy will obtain HTTPS certificates automatically.
+# SITE_ADDRESS defaults to ":80": plain HTTP, for local runs.
+# In production set it to the domain names, comma-separated, e.g.
+#   SITE_ADDRESS="martinvolk.me, www.martinvolk.me"
+# and Caddy obtains and renews HTTPS certificates for them automatically
+# (stored in /data, which docker-compose.yml keeps in the caddy_data volume).
 {$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# www.<host> -> <host>, keeping path and query. Any port in the Host
+	# header is dropped. Never matches locally (Host is localhost).
+	@www header_regexp www Host ^www\.([^:]+)
+	redir @www https://{re.www.1}{uri} permanent
+
 	handle /api/movies/* {
 		reverse_proxy movie-recommender:8000
 	}
@@ -9,6 +19,22 @@
 	# client-side routes (e.g. /My-Projects) survive a refresh.
 	handle {
 		root * /srv
+
+		# CRA's content-hashed bundles under /static never change: cache
+		# them for a year. Everything else (index.html, the index.html
+		# fallback, service-worker.js, unhashed files from public/) must be
+		# revalidated on every use so a new deploy shows up immediately.
+		@hashed {
+			path /static/*
+			file
+		}
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@unhashed not {
+			path /static/*
+			file
+		}
+		header @unhashed Cache-Control "no-cache"
+
 		try_files {path} /index.html
 		file_server
 	}

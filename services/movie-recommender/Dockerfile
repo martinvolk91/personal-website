@@ -2,8 +2,10 @@
 # python:3.11 because numpy 1.25 has no wheels for 3.12
 FROM python:3.11-slim
 
+# OPENBLAS_NUM_THREADS=1: implicit recommends disabling OpenBLAS's own thread pool
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    OPENBLAS_NUM_THREADS=1
 
 WORKDIR /app
 
@@ -21,4 +23,6 @@ COPY services/movie-recommender/app.py services/movie-recommender/wsgi.py ./
 # read-only at /app/artifacts (override with MODEL_PATH / MOVIES_PATH).
 EXPOSE 8000
 
-CMD ["gunicorn", "--worker-class", "sync", "--workers", "1", "--threads", "1", "--bind", "0.0.0.0:8000", "wsgi:app"]
+# One process (the model is ~80 MB in memory) with 4 threads; requests don't
+# modify the model, so they can run concurrently.
+CMD ["gunicorn", "--worker-class", "gthread", "--workers", "1", "--threads", "4", "--bind", "0.0.0.0:8000", "wsgi:app"]
