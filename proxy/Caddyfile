@@ -6,6 +6,17 @@
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
+	# Access log: one JSON line per request (time, client IP, method, path,
+	# status, user agent and other headers; Caddy redacts Cookie and
+	# Authorization). A new file every day, files older than 14 days are
+	# deleted. Stored in the caddy_logs volume; deploy/visits.sh summarises it.
+	log {
+		output file /var/log/caddy/access.log {
+			roll_interval 24h
+			roll_keep_for 336h
+		}
+	}
+
 	# www.<host> -> <host>, keeping path and query. Any port in the Host
 	# header is dropped. Never matches locally (Host is localhost).
 	@www header_regexp www Host ^www\.([^:]+)

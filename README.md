@@ -66,6 +66,12 @@ and `QUIZ_DATA_DIR=/home/ubuntu/quiz-data`.
 
 Health check: `GET https://martinvolk.me/api/movies/health`.
 
+Visits: Caddy writes an access log (one JSON line per request, client IP
+included, cookies redacted) to the `caddy_logs` volume. It starts a new file
+daily and deletes files older than 14 days. `deploy/visits.sh` lists who
+opened which pages, quiz logins and quiz photos loaded, with your own
+connection marked; run it on a machine with the server's SSH key.
+
 ### Deploys
 
 Pushing to `main` deploys automatically, usually within 2-3 minutes.

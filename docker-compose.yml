@@ -15,6 +15,8 @@ services:
       # Certificates, ACME account and keys; must survive restarts and rebuilds.
       - caddy_data:/data
       - caddy_config:/config
+      # Access logs (14 days, see the Caddyfile)
+      - caddy_logs:/var/log/caddy
       # Quiz catalogue and photos, not in git. Locally the car-catalogue
       # pipeline's export folder; on the server a copy that
       # deploy/sync-quiz-data.sh keeps up to date (QUIZ_DATA_DIR in .env).
@@ -47,3 +49,4 @@ services:
 volumes:
   caddy_data:
   caddy_config:
+  caddy_logs:
