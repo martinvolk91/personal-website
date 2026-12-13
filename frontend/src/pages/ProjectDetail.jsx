@@ -183,6 +183,27 @@ const StyledWriteup = styled.article`
     opacity: 0.75;
   }
 
+  table {
+    width: 100%;
+    margin: 0 0 1.25rem;
+    border-collapse: collapse;
+    font-size: 0.98rem;
+    line-height: 1.5;
+
+    th,
+    td {
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid ${subtleBorder};
+    }
+
+    th {
+      font-weight: 600;
+      border-bottom-width: 2px;
+    }
+  }
+
   .callout {
     margin: 1.75rem 0;
     padding: 1rem 1.25rem;
