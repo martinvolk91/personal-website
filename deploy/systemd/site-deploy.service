@@ -1,0 +1,12 @@
+[Unit]
+Description=Deploy personal-website if GitHub main has a new commit
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/personal-website
+ExecStart=/home/ubuntu/personal-website/deploy/deploy.sh
+TimeoutStartSec=20min
