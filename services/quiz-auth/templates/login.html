@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Autoquiz</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --text: #1b1f24;
+    --muted: #5b6470;
+    --accent: #1f5fbf;
+    --on-accent: #ffffff;
+    --error: #b3261e;
+    --border: #d9dde3;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121417;
+      --surface: #1c1f24;
+      --text: #e8eaed;
+      --muted: #9aa3ad;
+      --accent: #6ea0ff;
+      --on-accent: #121417;
+      --error: #ff8a80;
+      --border: #2c3138;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 22rem;
+    padding: 1.75rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  h1 { margin: 0; font-size: 1.625rem; line-height: 1.2; }
+  .subtitle { margin: 0.25rem 0 1.5rem; color: var(--muted); }
+  .message {
+    margin: 0 0 1.25rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .message.error { color: var(--error); border-color: var(--error); }
+  .message.info { color: var(--muted); }
+  label { display: block; margin-bottom: 0.375rem; font-weight: 600; }
+  input[type="password"] {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 0.875rem;
+    font: inherit;
+    font-size: 1rem; /* 16px or more keeps iOS from zooming in */
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  input[type="password"]:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  button {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--on-accent);
+    background: var(--accent);
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Autoquiz</h1>
+  <p class="subtitle">Privater Zugang</p>
+  {% if message %}
+  <p class="message {{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">{{ message }}</p>
+  {% endif %}
+  <form method="post" action="/quiz/login">
+    <input type="text" name="username" value="autoquiz" autocomplete="username" hidden>
+    {% if next_path %}
+    <input type="hidden" name="next" value="{{ next_path }}">
+    {% endif %}
+    <label for="password">Passwort</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+    <button type="submit">Anmelden</button>
+  </form>
+</main>
+</body>
+</html>
