@@ -6,8 +6,8 @@ contact-sheet position, and says what to do with it:
     [
       {"id": "commons-12345678", "status": "accepted"},
       {"sheet": "vw-golf-8-01", "index": 7, "status": "accepted", "view": "side", "colour": "GRA"},
-      {"sheet": "vw-golf-8-01", "index": 8, "status": "rejected", "note": "zwei Autos"},
-      {"id": "commons-23456789", "status": "rejected", "blur_ok": false, "note": "Kennzeichen lesbar"},
+      {"sheet": "vw-golf-8-01", "index": 8, "status": "rejected", "note": "two cars"},
+      {"id": "commons-23456789", "status": "rejected", "blur_ok": false, "note": "plate readable"},
       {"id": "commons-34567890", "status": "accepted", "class_id": "vw-golf-7"}
     ]
 

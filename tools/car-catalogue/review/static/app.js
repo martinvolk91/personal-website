@@ -2,7 +2,7 @@
 // Review UI for the car catalogue. No build step: plain DOM + fetch.
 
 const PER_PAGE = 24;
-const STATUS_DE = { pending: "offen", accepted: "angenommen", rejected: "abgelehnt" };
+const STATUS_LABEL = { pending: "pending", accepted: "accepted", rejected: "rejected" };
 const COLOUR_CSS = {
   WEI: "#f5f5f2", GEL: "#e2c25a", ORA: "#ef8a24", ROT: "#c62828", VIO: "#7b3fa0", BLA: "#2456b4",
   GRU: "#2e7d32", GRA: "#9ea2a8", BRA: "#7a4a26", SCH: "#151515",
@@ -110,8 +110,11 @@ function boxesHtml(c) {
   return [...c.plates.map((b) => one(b, "plate")), ...c.faces.map((b) => one(b, "face")),
     ...(c.car_box ? [one(c.car_box, "car")] : [])].join("");
 }
+const colourName = (code) => (S.meta && S.meta.colours[code]) || "";
 function swatch(code) {
-  return `<span class="sw" style="background:${COLOUR_CSS[code] || "transparent"}"></span>`;
+  const name = colourName(code);
+  return `<span class="sw" style="background:${COLOUR_CSS[code] || "transparent"}"` +
+    `${name ? ` title="${esc(code)} = ${esc(name)}"` : ""}></span>`;
 }
 function cardEl(c, i) {
   const el = document.createElement("div");
@@ -119,18 +122,18 @@ function cardEl(c, i) {
   el.dataset.i = i;
   const r = c.review, p = c.proposed;
   const fr = frameStyle(c, 3, 2);
-  const moved = c.class_id !== c.orig_class_id ? ` <span class="moved">(war ${esc(c.orig_class_id)})</span>` : "";
+  const moved = c.class_id !== c.orig_class_id ? ` <span class="moved">(was ${esc(c.orig_class_id)})</span>` : "";
   el.innerHTML = `
     <div class="pic">${c.has_blurred
       ? `<div class="frame" style="${fr.css}"><img src="/thumb/${encodeURIComponent(c.id)}" loading="lazy" alt="">${boxesHtml(c)}</div>`
-      : `<div class="noimg">kein Blur-Bild</div>`}
+      : `<div class="noimg">no blurred image</div>`}
       <span class="num">${i + 1}</span>
-      ${r.status !== "pending" ? `<span class="badge">${STATUS_DE[r.status]}${r.blur_ok === false ? " · Blur" : ""}</span>` : ""}
+      ${r.status !== "pending" ? `<span class="badge">${STATUS_LABEL[r.status]}${r.blur_ok === false ? " · blur problem" : ""}</span>` : ""}
     </div>
     <div class="info">
       <div class="l1">
         <b class="${r.view !== p.view ? "chg" : ""}">${esc(r.view || "–")}</b><small>${conf(p.view_conf)}</small>
-        ${swatch(r.colour)}<b class="${r.colour !== p.colour ? "chg" : ""}">${esc(r.colour || "–")}</b><small>${conf(p.colour_conf)}</small>
+        ${swatch(r.colour)}<b class="${r.colour !== p.colour ? "chg" : ""}">${esc(r.colour || "–")}</b><span class="cname">${esc(colourName(r.colour))}</span><small>${conf(p.colour_conf)}</small>
       </div>
       <div class="flags">${c.flags.map((f) => `<span class="flag">${esc(f)}</span>`).join("")}</div>
       <div class="id" title="${esc(c.id)}">${esc(c.id)}${moved}${r.note ? " · " + esc(r.note) : ""}</div>
@@ -144,26 +147,28 @@ function renderHeader() {
   $("#tabs").innerHTML = ids.map((id) => {
     const p = S.progress[id] || { accepted: 0, rejected: 0, pending: 0 };
     return `<button class="tab${id === S.cls ? " active" : ""}" data-c="${esc(id)}">${esc(id)}<span class="n">` +
-      `<span class="acc" title="angenommen">${p.accepted}</span>/<span class="rej" title="abgelehnt">${p.rejected}</span>/` +
-      `<span class="pen" title="offen">${p.pending}</span></span></button>`;
+      `<span class="acc" title="accepted">${p.accepted}</span>/<span class="rej" title="rejected">${p.rejected}</span>/` +
+      `<span class="pen" title="pending">${p.pending}</span></span></button>`;
   }).join("");
   const p = S.progress[S.cls];
   if (!p) { $("#stats").textContent = ""; return; }
-  const part = (k, n, label = k) => `<span class="${n ? "" : "zero"}">${label} <b>${n}</b></span>`;
+  const part = (k, n, label = k, title = "") =>
+    `<span class="${n ? "" : "zero"}"${title ? ` title="${esc(title)}"` : ""}>${label} <b>${n}</b></span>`;
   $("#stats").innerHTML =
-    `<span>${esc(S.cls)}: <b class="acc">${p.accepted}</b> angenommen (${p.exportable} exportierbar), ` +
-    `<b class="rej">${p.rejected}</b> abgelehnt, <b>${p.pending}</b> offen (${p.pending_flagged} markiert) von ${p.total}</span>` +
-    `<span>| angenommen je Ansicht: ${S.meta.views.map((v) => part(v, p.views[v] || 0)).join(" · ")}</span>` +
-    `<span>| je Farbe: ${Object.keys(S.meta.colours).map((k) => part(k, p.colours[k] || 0, swatch(k) + k)).join(" · ")}</span>`;
+    `<span>${esc(S.cls)}: <b class="acc">${p.accepted}</b> accepted (${p.exportable} exportable), ` +
+    `<b class="rej">${p.rejected}</b> rejected, <b>${p.pending}</b> pending (${p.pending_flagged} flagged) of ${p.total}</span>` +
+    `<span>| accepted per view: ${S.meta.views.map((v) => part(v, p.views[v] || 0)).join(" · ")}</span>` +
+    `<span>| per colour: ${Object.keys(S.meta.colours).map((k) =>
+      part(k, p.colours[k] || 0, swatch(k) + k, `${k} = ${colourName(k)}`)).join(" · ")}</span>`;
 }
 function render() {
   renderHeader();
   const cards = pageCards();
   const grid = $("#grid");
   grid.replaceChildren(...cards.map(cardEl));
-  if (!cards.length) grid.innerHTML = `<p>Keine Bilder für diesen Filter.</p>`;
+  if (!cards.length) grid.innerHTML = `<p>No images match this filter.</p>`;
   const pages = Math.max(1, Math.ceil(S.list.length / PER_PAGE));
-  $("#pageinfo").textContent = `Seite ${S.page + 1} / ${pages} · ${S.list.length} Bilder`;
+  $("#pageinfo").textContent = `Page ${S.page + 1} / ${pages} · ${S.list.length} images`;
   $("#f-status").value = S.status;
   $("#f-flagged").checked = S.flagged;
   $("#f-view").value = S.view;
@@ -216,7 +221,7 @@ function renderModal() {
   const r = c.review, p = c.proposed, src = c.source;
   const showRaw = S.raw && c.has_raw;
   $("#m-title").innerHTML = `<b>${S.focus + 1 + S.page * PER_PAGE}/${S.list.length}</b> ${esc(c.id)} · ` +
-    `<span class="${r.status === "accepted" ? "acc" : r.status === "rejected" ? "rej" : ""}">${STATUS_DE[r.status]}</span>`;
+    `<span class="${r.status === "accepted" ? "acc" : r.status === "rejected" ? "rej" : ""}">${STATUS_LABEL[r.status]}</span>`;
   const img = $("#m-img");
   const url = `/img/${showRaw ? "raw" : "blurred"}/${encodeURIComponent(c.id)}`;
   if (img.getAttribute("src") !== url) img.src = url;
@@ -230,24 +235,24 @@ function renderModal() {
   const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
   $("#m-side").innerHTML = `
     <h3>Review</h3><table>
-      ${row("Klasse", esc(r.class_id) + (c.class_id !== c.orig_class_id ? ` <span class="moved">(war ${esc(c.orig_class_id)})</span>` : ""))}
-      ${row("Ansicht", `<b>${esc(r.view || "–")}</b> (Vorschlag ${esc(p.view || "–")} ${conf(p.view_conf)}${p.azimuth_deg != null ? `, ${p.azimuth_deg}°` : ""})`)}
-      ${row("Farbe", `${swatch(r.colour)} <b>${esc(r.colour || "–")}</b> ${esc(S.meta.colours[r.colour] || "")}<br>(Vorschlag ${esc(p.colour || "–")} ${conf(p.colour_conf)}${p.colour_alternatives.length ? ", sonst " + esc(p.colour_alternatives.join(", ")) : ""})`)}
-      ${row("Blur ok", r.blur_ok == null ? "–" : r.blur_ok ? "ja" : "<b class=rej>nein</b>")}
+      ${row("Class", esc(r.class_id) + (c.class_id !== c.orig_class_id ? ` <span class="moved">(was ${esc(c.orig_class_id)})</span>` : ""))}
+      ${row("View", `<b>${esc(r.view || "–")}</b> (suggested ${esc(p.view || "–")} ${conf(p.view_conf)}${p.azimuth_deg != null ? `, ${p.azimuth_deg}°` : ""})`)}
+      ${row("Colour", `${swatch(r.colour)} <b>${esc(r.colour || "–")}</b> ${esc(colourName(r.colour))}<br>(suggested ${esc(p.colour || "–")} ${conf(p.colour_conf)}${p.colour_alternatives.length ? ", alternatives " + esc(p.colour_alternatives.join(", ")) : ""})`)}
+      ${row("Blur OK", r.blur_ok == null ? "–" : r.blur_ok ? "yes" : "<b class=rej>no</b>")}
     </table>
-    <h3>Markierungen</h3>${c.flags.length ? c.flags.map((f) => `<span class="flag">${esc(f)}</span>`).join("") : "keine"}
-    <h3>Vorschlag</h3><table>
-      ${row("brauchbar", `${p.usable === false ? "<b class=rej>nein</b>" : p.usable ? "ja" : "–"} ${conf(p.usable_score)} ${esc(p.reject_reason || "")}`)}
-      ${row("Klassen-Ausreißer", conf(p.class_outlier))}
-      ${row("Blur-Check", `${esc(c.blur_check || "–")} ${esc(c.blur_notes)}`)}
-      ${row("Boxen", `${c.plates.length} Kennzeichen, ${c.faces.length} Gesichter`)}
+    <h3>Flags</h3>${c.flags.length ? c.flags.map((f) => `<span class="flag">${esc(f)}</span>`).join("") : "none"}
+    <h3>Automatic labels</h3><table>
+      ${row("Usable", `${p.usable === false ? "<b class=rej>no</b>" : p.usable ? "yes" : "–"} ${conf(p.usable_score)} ${esc(p.reject_reason || "")}`)}
+      ${row("Class outlier", conf(p.class_outlier))}
+      ${row("Blur check", `${esc(c.blur_check || "–")} ${esc(c.blur_notes)}`)}
+      ${row("Boxes", `${c.plates.length} plates, ${c.faces.length} faces`)}
     </table>
-    <h3>Quelle</h3><table>
-      ${row("Titel", src.page_url ? `<a href="${esc(src.page_url)}" target="_blank" rel="noreferrer noopener">${esc(src.title || src.page_url)}</a>` : esc(src.title))}
-      ${row("Urheber", esc(src.author))}
-      ${row("Lizenz", esc(src.license))}
+    <h3>Source</h3><table>
+      ${row("Title", src.page_url ? `<a href="${esc(src.page_url)}" target="_blank" rel="noreferrer noopener">${esc(src.title || src.page_url)}</a>` : esc(src.title))}
+      ${row("Author", esc(src.author))}
+      ${row("Licence", esc(src.license))}
     </table>
-    <h3>Notiz <kbd>i</kbd></h3><input id="m-note" value="${esc(r.note)}" placeholder="Enter speichert">`;
+    <h3>Note <kbd>i</kbd></h3><input id="m-note" value="${esc(r.note)}" placeholder="Press Enter to save">`;
   $("#m-note").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { act(c, { note: e.target.value }); e.target.blur(); }
   });
@@ -314,21 +319,21 @@ function act(c, changes, advance = false) {
 }
 function acceptUnflagged() {
   const ids = pageCards().filter((c) => c.review.status === "pending" && !c.flags.length).map((c) => c.id);
-  if (!ids.length) return toast("Keine offenen Karten ohne Markierung auf dieser Seite.");
-  if (!confirm(`${ids.length} offene Karten ohne Markierung annehmen?`)) return;
+  if (!ids.length) return toast("No pending cards without flags on this page.");
+  if (!confirm(`Accept ${ids.length} pending card${ids.length === 1 ? "" : "s"} without flags?`)) return;
   post("/api/accept-unflagged", { ids })
     .then((res) => {
       S.progress = res.progress;
       res.cards.forEach(replaceCard);
       renderHeader();
-      toast(`${res.cards.length} angenommen${res.skipped.length ? `, ${res.skipped.length} übersprungen` : ""}`);
+      toast(`${res.cards.length} accepted${res.skipped.length ? `, ${res.skipped.length} skipped` : ""}`);
     })
     .catch((err) => toast(err.message, true));
 }
 function editNote() {
   const c = focused();
   if (!c) return;
-  const note = prompt(`Notiz für ${c.id}`, c.review.note || "");
+  const note = prompt(`Note for ${c.id}`, c.review.note || "");
   if (note !== null) act(c, { note });
 }
 function toggleBoxes() {
@@ -365,7 +370,7 @@ document.addEventListener("keydown", (e) => {
   else if (k === "a") act(c, { status: "accepted", blur_ok: true }, true);
   else if (k === "r") act(c, { status: "rejected" }, true);
   else if (k === "p") act(c, { status: "pending" });
-  else if (k === "b") act(c, { status: "rejected", blur_ok: false, note: c?.review.note || "Blur-Problem" }, true);
+  else if (k === "b") act(c, { status: "rejected", blur_ok: false, note: c?.review.note || "Blur problem" }, true);
   else if (k === "c") openPicker();
   else if (k === "i") editNote();
   else if (k === "x") toggleRaw();
@@ -400,7 +405,7 @@ async function start() {
   $("#f-view").insertAdjacentHTML("beforeend", S.meta.views.map((v) => `<option>${esc(v)}</option>`).join(""));
   $("#legend-views").innerHTML = S.meta.views.map((v, i) => `<span class="ck"><kbd>${i + 1}</kbd> ${esc(v)}</span>`).join("");
   $("#legend-colours").innerHTML = Object.entries(S.meta.colour_keys).map(([key, code]) =>
-    `<span class="ck"><kbd>${esc(key)}</kbd> ${swatch(code)} ${esc(code)} <small>${esc(S.meta.colours[code])}</small></span>`).join("");
+    `<span class="ck"><kbd>${esc(key)}</kbd> ${swatch(code)} ${esc(code)} <small>${esc(colourName(code))}</small></span>`).join("");
   readHash();
   if (!S.cls) {
     // first class with pending work, else the first class
@@ -409,4 +414,4 @@ async function start() {
   }
   await loadClass(true);
 }
-start().catch((err) => toast(`Start fehlgeschlagen: ${err.message}`, true));
+start().catch((err) => toast(`Could not start: ${err.message}`, true));

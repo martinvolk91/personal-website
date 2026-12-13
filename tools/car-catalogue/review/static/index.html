@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Auto-Katalog – Review</title>
+<title>Car catalogue – Review</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -16,21 +16,21 @@
   <div class="row bar">
     <label>Status
       <select id="f-status">
-        <option value="all">alle</option>
-        <option value="pending">offen</option>
-        <option value="accepted">angenommen</option>
-        <option value="rejected">abgelehnt</option>
+        <option value="all">all</option>
+        <option value="pending">pending</option>
+        <option value="accepted">accepted</option>
+        <option value="rejected">rejected</option>
       </select>
     </label>
-    <label><input type="checkbox" id="f-flagged"> nur markierte</label>
-    <label>Ansicht <select id="f-view"><option value="">alle</option></select></label>
-    <label><input type="checkbox" id="f-boxes" checked> Blur-Boxen <kbd>k</kbd></label>
+    <label><input type="checkbox" id="f-flagged"> flagged only</label>
+    <label>View <select id="f-view"><option value="">all</option></select></label>
+    <label><input type="checkbox" id="f-boxes" checked> Blur boxes <kbd>k</kbd></label>
     <span class="pager">
-      <button id="prev" title="PageUp">‹</button>
+      <button id="prev" title="Previous page (PageUp)">‹</button>
       <span id="pageinfo"></span>
-      <button id="next" title="PageDown">›</button>
+      <button id="next" title="Next page (PageDown)">›</button>
     </span>
-    <button id="help-btn" title="?">Tasten <kbd>?</kbd></button>
+    <button id="help-btn" title="Show or hide the keyboard shortcuts (?)">Keys <kbd>?</kbd></button>
   </div>
   <div class="row stats" id="stats"></div>
 </header>
@@ -38,13 +38,13 @@
 <main id="grid"></main>
 
 <aside id="legend">
-  <div><kbd>a</kbd> annehmen <kbd>r</kbd> ablehnen <kbd>p</kbd> zurück auf offen
-    <kbd>b</kbd> Blur-Problem (ablehnen) <kbd>c</kbd> Klasse ändern <kbd>i</kbd> Notiz
-    <kbd>Shift+A</kbd> alle unmarkierten offenen Karten der Seite annehmen</div>
-  <div><kbd>1</kbd>–<kbd>5</kbd> Ansicht: <span id="legend-views"></span></div>
-  <div>Farbe: <span id="legend-colours"></span></div>
-  <div><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Karte wechseln <kbd>PgUp</kbd><kbd>PgDn</kbd> Seite
-    <kbd>Enter</kbd> groß / schließen <kbd>x</kbd> Rohbild vergleichen <kbd>k</kbd> Boxen <kbd>Esc</kbd> schließen</div>
+  <div><kbd>a</kbd> accept <kbd>r</kbd> reject <kbd>p</kbd> back to pending
+    <kbd>b</kbd> blur problem (reject) <kbd>c</kbd> change class <kbd>i</kbd> note
+    <kbd>Shift+A</kbd> accept every pending card on this page that has no flags</div>
+  <div><kbd>1</kbd>–<kbd>5</kbd> View: <span id="legend-views"></span></div>
+  <div>Colour: <span id="legend-colours"></span></div>
+  <div><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move between cards <kbd>PgUp</kbd><kbd>PgDn</kbd> page
+    <kbd>Enter</kbd> enlarge / close <kbd>x</kbd> compare with the raw image <kbd>k</kbd> boxes <kbd>Esc</kbd> close</div>
 </aside>
 
 <div id="modal" class="overlay" hidden>
@@ -52,13 +52,13 @@
     <div class="mhead">
       <span id="m-title"></span>
       <span class="spacer"></span>
-      <button id="m-raw">Rohbild vergleichen <kbd>x</kbd></button>
-      <button id="m-close">Schließen <kbd>Esc</kbd></button>
+      <button id="m-raw" title="Show the unblurred original for comparison">Compare raw image <kbd>x</kbd></button>
+      <button id="m-close">Close <kbd>Esc</kbd></button>
     </div>
     <div class="mbody">
       <div class="mimg" id="m-area">
         <div class="frame" id="m-frame"><img id="m-img" alt=""><div id="m-boxes"></div></div>
-        <div id="m-rawtag" hidden>ROHBILD – nicht veröffentlichen</div>
+        <div id="m-rawtag" hidden>RAW IMAGE – do not publish</div>
       </div>
       <div class="mside" id="m-side"></div>
     </div>
@@ -67,8 +67,8 @@
 
 <div id="picker" class="overlay" hidden>
   <div class="pbox">
-    <div>Klasse ändern (<kbd>↑</kbd><kbd>↓</kbd> <kbd>Enter</kbd>, <kbd>Esc</kbd> abbrechen)</div>
-    <input id="p-filter" placeholder="filtern …" autocomplete="off">
+    <div>Change class (<kbd>↑</kbd><kbd>↓</kbd> <kbd>Enter</kbd>, <kbd>Esc</kbd> to cancel)</div>
+    <input id="p-filter" placeholder="filter …" autocomplete="off">
     <ul id="p-list"></ul>
   </div>
 </div>

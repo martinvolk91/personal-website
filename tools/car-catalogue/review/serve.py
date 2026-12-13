@@ -267,12 +267,18 @@ class Handler(BaseHTTPRequestHandler):
         return self._error(404, "not found")
 
 
+def years_en(years: str | None) -> str | None:
+    """classes.json gives open-ended year ranges in German ("seit 2019"); the UI is English."""
+    return re.sub(r"^seit\s+", "since ", years) if isinstance(years, str) else years
+
+
 def meta() -> dict:
     return {
-        "classes": [{k: c.get(k) for k in ("id", "make", "model", "generation", "years")}
+        "classes": [{**{k: c.get(k) for k in ("id", "make", "model", "generation")},
+                     "years": years_en(c.get("years"))}
                     for c in rl.classes()],
         "views": common.VIEWS,
-        "colours": common.COLOURS,
+        "colours": rl.COLOUR_NAMES,  # code -> English name, in common.COLOURS order
         "colour_keys": COLOUR_KEYS,
         "data": str(common.DATA),
     }

@@ -34,6 +34,24 @@ COLOUR_CONF_FLAG = 0.5  # labels.colour_conf below this
 
 SHEETS = common.REVIEW / "sheets"
 
+# English names for the Austrian colour codes, shown next to the code in the
+# review UI and on contact sheets. The stored value stays the code; the German
+# labels in common.COLOURS are what export.py writes to the quiz catalogue.
+COLOUR_NAMES = {
+    "WEI": "White",
+    "GEL": "Yellow/Beige/Gold",
+    "ORA": "Orange",
+    "ROT": "Red",
+    "VIO": "Violet",
+    "BLA": "Blue",
+    "GRU": "Green",
+    "GRA": "Grey/Silver",
+    "BRA": "Brown",
+    "SCH": "Black",
+    "BUN": "Multicolour",
+}
+assert list(COLOUR_NAMES) == list(common.COLOURS), "COLOUR_NAMES must match common.COLOURS"
+
 _classes_cache: tuple[int, list[dict]] | None = None
 
 

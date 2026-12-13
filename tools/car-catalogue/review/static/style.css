@@ -37,6 +37,7 @@ body.noboxes .bx { display: none; }
 .info { padding: 4px 6px 6px; }
 .l1 { display: flex; align-items: center; gap: 5px; font-size: 15px; }
 .l1 small { color: #999; font-size: 11px; }
+.l1 .cname { color: #ccc; font-size: 12px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chg { color: #ffd54f; }
 .chg::after { content: " ✎"; font-size: 11px; }
 .sw { display: inline-block; width: 14px; height: 14px; border: 1px solid #888; border-radius: 3px; vertical-align: middle; }
@@ -64,6 +65,7 @@ body.noboxes .bx { display: none; }
 .mside h3 { margin: 10px 0 4px; font-size: 13px; color: #aaa; text-transform: uppercase; }
 .mside table { border-collapse: collapse; }
 .mside td { padding: 1px 6px 1px 0; vertical-align: top; }
+.mside td:first-child { white-space: nowrap; }
 .mside input { width: 100%; background: #111; color: #eee; border: 1px solid #555; padding: 3px; }
 #m-raw.on { background: #ff1744; border-color: #ff8a80; }
 
