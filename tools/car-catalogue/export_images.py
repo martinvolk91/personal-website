@@ -79,6 +79,18 @@ def load_srgb(path: Path) -> tuple[Image.Image, bool]:
     return clean, rotated
 
 
+def source_info(path: Path) -> tuple[tuple[int, int], bool]:
+    """(size, was_rotated) of a blurred image as load_srgb() returns it, from the header only."""
+    path = assert_blurred(path)
+    with Image.open(path) as im:
+        orientation = im.getexif().get(0x0112, 1)
+        w, h = im.size
+    rotated = orientation not in (1, None)
+    if orientation in (5, 6, 7, 8):  # exif_transpose swaps width and height for these
+        w, h = h, w
+    return (w, h), rotated
+
+
 def crop_rect(car_box, image_size: tuple[int, int], raw_size: tuple[int, int] | None,
               margin: float = CROP_MARGIN) -> tuple[int, int, int, int] | None:
     """Light crop around the car: car_box plus `margin` of its size on each side.

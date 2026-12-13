@@ -11,7 +11,10 @@ BLURRED image only, into data/export/:
 
 Re-running with the same inputs rewrites nothing; files no catalogue entry
 references any more are removed. Encoded renditions are remembered in
-data/cache/export.json (outside export/, so it is never published).
+data/cache/export.json (outside export/, so it is never published), with the
+crop rect, so the car box and the detail-zoom regions from details.py (see
+details_rules.export_fields) can be mapped onto the exported frame without
+re-encoding anything.
 """
 from __future__ import annotations
 
@@ -21,10 +24,12 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
 import common
+import details_rules as dr
 import export_credits
 import export_images as ei
 
@@ -40,9 +45,17 @@ SCHEMA_NOTE = (
     "below 1280) to its file; width/height are the largest rendition's size. Image files are "
     "content-addressed and never change, so they can be cached forever; content_hash changes "
     "whenever anything in this file does. view is one of views, colour a key of colours "
-    "(Austrian registration colour codes). credit must be shown with the image or on credits.html."
+    "(Austrian registration colour codes). credit must be shown with the image or on credits.html. "
+    "Boxes are [x1, y1, x2, y2] as fractions (0..1) of the image's width and height, the same for "
+    "every rendition. car_box is the main car. details are zoom regions for a detail-zoom mode, best "
+    "zoom start first, 1 to 4 entries: kind is headlight, taillight, wheel or grille; score is the "
+    "detector's confidence after plausibility checks (0..1); source is detector, or heuristic for a "
+    "guess from view and car_box when nothing usable was detected (score 0)."
 )
 # Licences that allow modified copies with attribution. NC/ND and anything unknown is skipped.
+# UK-style plates ("MJ15 YFH") in Commons file names: export warns, so a
+# cleaned source.credit_title can be set before anything is published.
+PLATE_IN_TITLE = re.compile(r"\b[A-Z]{2}[0-9]{2} ?[A-Z]{3}\b")
 LICENSE_OK = re.compile(r"^(cc[ -]by(-sa)?[ -]\d\.\d\b.*|cc0\b.*|public domain|pd\b.*)$", re.I)
 LICENSE_BAD = re.compile(r"\b(nc|nd)\b", re.I)
 
@@ -100,8 +113,30 @@ def select(manifest: dict, classes: dict) -> tuple[list[dict], list[str]]:
     return chosen, skipped
 
 
+def crop_geometry(rec: dict, crop: bool, margin: float, size: tuple[int, int], rotated: bool = False,
+                  warn: bool = False) -> tuple[int, int, int, int]:
+    """The rect build() cuts from the blurred image (as load_srgb returns it), in its px.
+
+    The whole image when it is not cropped. Deterministic, so cached builds get
+    the same rect as fresh ones.
+    """
+    rect = None
+    if crop and rotated:
+        if warn:
+            print(f"WARNING {rec['id']}: blurred image has an EXIF rotation, not cropping", file=sys.stderr)
+    elif crop:
+        raw = rec.get("raw") or {}
+        rect = ei.crop_rect((rec.get("labels") or {}).get("car_box"), size,
+                            [raw.get("width"), raw.get("height")], margin)
+    return tuple(rect) if rect else (0, 0, size[0], size[1])
+
+
 def build(rec: dict, crop: bool, margin: float, cache: dict, stats: dict) -> tuple[str, dict]:
-    """Encode (or reuse) the renditions of one record; returns (cache key, entry)."""
+    """Encode (or reuse) the renditions of one record; returns (cache key, entry).
+
+    The entry also holds the crop rect and the blurred image's size, which
+    export_fields needs to map boxes onto the exported frame.
+    """
     src = ei.assert_blurred(common.data_path(rec["blur"]["path"]))
     labels = rec.get("labels") or {}
     raw = rec.get("raw") or {}
@@ -115,16 +150,18 @@ def build(rec: dict, crop: bool, margin: float, cache: dict, stats: dict) -> tup
     hit = cache.get(key)
     if hit and all((common.EXPORT / f).is_file() for fmt in hit["files"].values() for f in fmt.values()):
         stats["cached"] += 1
+        if "rect" not in hit:  # cached before the rect was stored: recompute it from the header
+            size, rotated = ei.source_info(src)
+            hit["rect"] = list(crop_geometry(rec, crop, margin, size, rotated))
+            hit["source_size"] = list(size)
         return key, hit
 
     im, rotated = ei.load_srgb(src)
     source_width = im.width
-    rect = None
-    if crop and rotated:
-        print(f"WARNING {rec['id']}: blurred image has an EXIF rotation, not cropping", file=sys.stderr)
-    elif crop:
-        rect = ei.crop_rect(labels.get("car_box"), im.size, params["raw_size"], margin)
-    if rect:
+    source_size = im.size
+    rect = crop_geometry(rec, crop, margin, im.size, rotated, warn=True)
+    cropped = rect != (0, 0, im.width, im.height)
+    if cropped:
         im = im.crop(rect)
     rends = ei.renditions(im)
     files: dict[str, dict[str, str]] = {fmt: {} for fmt in ei.FORMATS}
@@ -137,9 +174,21 @@ def build(rec: dict, crop: bool, margin: float, cache: dict, stats: dict) -> tup
             files[fmt][str(r.width)] = rel
     stats["encoded"] += 1
     entry = {"files": files, "width": rends[0].width, "height": rends[0].height,
-             "cropped": rect is not None, "downscaled": rends[-1].width < source_width}
+             "cropped": cropped, "downscaled": rends[-1].width < source_width,
+             "rect": list(rect), "source_size": list(source_size)}
     cache[key] = entry
     return key, entry
+
+
+def check_geometry(rec_id: str, built: dict) -> None:
+    """The stored rect must give exactly the largest rendition's size, or boxes would be misplaced."""
+    l, t, r, b = built["rect"]
+    w = min(max(ei.WIDTHS), r - l)
+    h = b - t if w == r - l else max(1, round((b - t) * w / (r - l)))
+    sw, sh = built["source_size"]
+    if (w, h) != (built["width"], built["height"]) or not (0 <= l < r <= sw and 0 <= t < b <= sh):
+        raise RuntimeError(f"{rec_id}: crop rect {built['rect']} of {sw}x{sh} does not match the "
+                           f"{built['width']}x{built['height']} rendition; delete {CACHE} and re-run")
 
 
 def modifications(rec: dict, built: dict) -> str:
@@ -175,25 +224,48 @@ def main() -> None:
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
     used_cache: dict[str, dict] = {}
     stats = {"encoded": 0, "cached": 0}
+    detail_stats: Counter = Counter()
+    no_details = [r["id"] for r in chosen if not dr.details_current(r)]
+    if no_details:
+        print(f"WARNING {len(no_details)} record(s) have no up-to-date details (run details.py), "
+              f"so they get a heuristic zoom box: {', '.join(no_details[:10])}"
+              + (" ..." if len(no_details) > 10 else ""), file=sys.stderr)
     images = []
     class_order = list(classes)
     for rec in chosen:
         review = rec["review"]
         key, built = build(rec, args.crop, args.margin, cache, stats)
         used_cache[key] = built
+        check_geometry(rec["id"], built)
+        zoom = dr.export_fields(rec if dr.details_current(rec) else {**rec, "details": None},
+                                built["rect"], built["source_size"])
+        for d in zoom["details"]:
+            detail_stats[(review["view"], d["kind"], d["source"])] += 1
         source = rec["source"]
+        title, source_url = source.get("title"), source["page_url"]
+        if source.get("credit_title"):
+            # The Commons file name contains something we must not publish (e.g. a
+            # licence plate): show the cleaned title and link to the file page by
+            # its page id, so the file name doesn't appear in the link either.
+            title = source["credit_title"]
+            source_url = f"https://commons.wikimedia.org/w/index.php?curid={rec['id'].removeprefix('commons-')}"
+        elif PLATE_IN_TITLE.search(title or ""):
+            print(f"WARNING {rec['id']}: title may contain a licence plate ({title!r}); "
+                  "set source.credit_title to publish a cleaned title", file=sys.stderr)
         images.append({
             "id": rec["id"], "class_id": review["class_id"], "view": review["view"], "colour": review["colour"],
             "width": built["width"], "height": built["height"],
             # fixed order (format, then width descending), whether fresh or from the cache
             "files": {fmt: {w: built["files"][fmt][w] for w in sorted(built["files"][fmt], key=int, reverse=True)}
                       for fmt in ei.FORMATS},
+            "car_box": zoom["car_box"],
+            "details": zoom["details"],
             "credit": {
-                "title": source.get("title"),
+                "title": title,
                 "author": source["author"].strip(),
                 "license": source["license"].strip(),
                 "license_url": source.get("license_url"),
-                "source_url": source["page_url"],
+                "source_url": source_url,
                 "modifications": modifications(rec, built),
             },
         })
@@ -244,6 +316,18 @@ def main() -> None:
         paths = [common.EXPORT / f for img in images for f in img["files"][fmt].values()]
         size = sum(p.stat().st_size for p in paths)
         print(f"{fmt:<5} {len(paths):>5} files {size / 1e6:>8.2f} MB")
+    print("\ndetails (zoom regions) per view: kind detected/heuristic, all entries and [first entries]")
+    for view in common.VIEWS:
+        imgs = [i for i in images if i["view"] == view]
+        if not imgs:
+            continue
+        firsts = Counter((i["details"][0]["kind"], i["details"][0]["source"]) for i in imgs)
+        parts = []
+        for kind in dr.KINDS:
+            det, heu = detail_stats[(view, kind, "detector")], detail_stats[(view, kind, "heuristic")]
+            if det or heu:
+                parts.append(f"{kind} {det}/{heu} [{firsts[(kind, 'detector')]}/{firsts[(kind, 'heuristic')]}]")
+        print(f"  {view:<8} {len(imgs):>4} images: " + ", ".join(parts))
     if skipped:
         print(f"\nskipped {len(skipped)} accepted records:")
         for line in skipped:
