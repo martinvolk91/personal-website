@@ -12,7 +12,7 @@ services/movie-recommender/    Flask API: POST /api/movies/recommend (implicit A
 services/quiz-auth/            password login for the private quiz (Flask)
 quiz/                          private car-recognition quiz, Vite + React (German UI)
 tools/car-catalogue/           offline pipeline that builds the quiz's photo catalogue
-tools/time-space-map/          exports the time-space map's data to frontend/public/data/time-space-map/
+tools/time-space-map/          exports the time-space map's data (frontend/public/data/time-space-map/) and its write-up figure's data
 proxy/                         Caddyfile + Dockerfile that builds both frontends and proxies /api
 deploy/                        automatic deploys (deploy.sh + systemd timer), server setup, quiz data sync
 docker-compose.yml

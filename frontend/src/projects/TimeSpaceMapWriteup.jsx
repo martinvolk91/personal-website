@@ -4,7 +4,9 @@
 // The numbers (95 stations, 0.5–56 minutes, median 21, 3.36 minutes per km, the
 // same-line and different-line medians, the Stephansplatz, Schwedenplatz and
 // Seestadt examples) were computed from the demo's data file,
-// public/data/time-space-map/ubahn-2021-12-01.json.
+// public/data/time-space-map/ubahn-2021-12-01.json, after the December 2026
+// corrections. The size of the corrections was measured against the original
+// 2022 dataset.
 import {Link} from "react-router-dom";
 import {ProjectionDiagram, StephansplatzMaps} from "./timeSpaceMapFigures";
 
@@ -20,8 +22,8 @@ export default function TimeSpaceMapWriteup() {
                 </p>
                 <p>
                     Rings around your station mark 10, 20, 30 and 40 minutes, so you can see at a glance
-                    what is close and what is a long trip. Each station stays in roughly the same direction
-                    as on a normal map, so the city is still recognisable. Pick another station and the
+                    what is close and what is a long trip. Each station stays in the same direction as on a
+                    normal map, so the city is still recognisable. Pick another station and the
                     whole map rearranges around it.
                 </p>
                 <p>
@@ -97,7 +99,7 @@ export default function TimeSpaceMapWriteup() {
                     Of the 99 station ids in the data, four had gaps in the routing data and were left out:
                     the two ids of Neue Donau, Museumsquartier and Rathaus. That leaves 95 stations and a
                     95 × 95 table of travel times, to the half minute. They range from half a minute to
-                    56 minutes, from Seestadt to Siebenhirten at the far ends of the U2 and U6. The median
+                    56 minutes, from Siebenhirten to Seestadt at the far ends of the U6 and U2. The median
                     is 21 minutes.
                 </p>
             </section>
@@ -107,20 +109,35 @@ export default function TimeSpaceMapWriteup() {
                 <p>
                     Each station's place on the time map comes from two things: its direction from the
                     centre station on the real map, and the travel time to it. For a centre
-                    station <em>s</em> and a destination <em>d</em>, the direction comes from the differences
-                    in longitude and latitude between them, and the travel time <em>t</em> (in minutes) sets
-                    the distance:
+                    station <em>s</em> and a destination <em>d</em>, the direction comes from how far
+                    {" "}<em>d</em> lies to the east and to the north of <em>s</em>, in kilometres, and the
+                    travel time <em>t</em> (in minutes) sets the distance:
                 </p>
                 <p>
-                    <code>angle = atan(|Δlon| / |Δlat|)</code><br/>
-                    <code>x = sin(angle) · t · sign(Δlon)</code><br/>
-                    <code>y = cos(angle) · t · sign(Δlat)</code>
+                    <code>east = Δlon · 111.32 km · cos(latitude)</code><br/>
+                    <code>north = Δlat · 110.57 km</code><br/>
+                    <code>angle = atan2(east, north)</code><br/>
+                    <code>x = sin(angle) · t, y = cos(angle) · t</code>
                 </p>
                 <p>
-                    The angle is measured from north, and the signs put the station back on the correct
-                    side, so north stays up and east stays on the right. The station ends up exactly
-                    {" "}<em>t</em> away from the centre, so one unit on the map is one minute.
+                    The angle is the bearing, measured clockwise from north, so north stays up and east
+                    stays on the right. The station ends up exactly <em>t</em> away from the centre, so one
+                    unit on the map is one minute. The cosine matters: a degree of longitude gets shorter
+                    away from the equator, and in Vienna it is only about two thirds as long as a degree of
+                    latitude.
                 </p>
+                <aside className="callout">
+                    <p>
+                        <strong>Corrected in December 2026.</strong> The first version of the map, from
+                        2022, worked out the angle straight from the differences in degrees, without the
+                        cosine. That turned stations towards the east–west axis, by 7° on average and up to
+                        11°. It also read the table of travel times the wrong way round, so it showed the
+                        time it takes to get <em>to</em> the chosen station rather than <em>from</em> it.
+                        Most trips take about as long in both directions, but 79% of the station pairs
+                        differed, by 1.8 minutes on average and up to 12. Both are fixed here and in the
+                        original project.
+                    </p>
+                </aside>
                 <p>
                     In other words, every station slides along the line from the centre through its real
                     position until its distance equals its travel time. A station that is quick to reach
@@ -147,7 +164,8 @@ export default function TimeSpaceMapWriteup() {
                     all pairs of stations, the median is 3.36 minutes per kilometre, about 18 km/h from
                     station to station, changes included. With both views on the same scale, a station that
                     is better connected than average moves inwards when you switch from geography to travel
-                    time, and one that is worse connected moves outwards.
+                    time, and one that is worse connected moves outwards. Both views use the same directions,
+                    so every station moves straight in or out.
                 </p>
             </section>
 
@@ -165,21 +183,21 @@ export default function TimeSpaceMapWriteup() {
                     <strong>Your own line pulls in, other lines push out.</strong> From Stephansplatz,
                     Leopoldau and Siebenhirten are both about 9.7 km away. Leopoldau is on the U1, 18 minutes
                     away without a change. Siebenhirten is on the U6, which you have to change to, and takes
-                    27 minutes. On the time map the U1 towards Leopoldau is pulled in and the U6 is pushed
+                    29 minutes. On the time map the U1 towards Leopoldau is pulled in and the U6 is pushed
                     out: the stretch from Burggasse-Stadthalle to Nußdorfer Straße is less than 3 km from
-                    Stephansplatz, but 14 to 23 minutes away. Across the whole network, pairs of stations on the same line
+                    Stephansplatz, but 12 to 21 minutes away. Across the whole network, pairs of stations on the same line
                     take a median of 2.2 minutes per kilometre, and pairs on different lines 3.8.
                 </p>
                 <p>
                     <strong>Short distances can be slow.</strong> Schottentor is only about a kilometre from
                     Stephansplatz, but there is no direct line between them, so the trip includes a change
-                    and takes 12 minutes. On the time map it lands farther out than Kagran, which is 6 km
+                    and takes 15 minutes. On the time map it lands farther out than Kagran, which is 6 km
                     away on the U1 and takes 10 minutes.
                 </p>
                 <p>
                     <strong>The middle is the best place to start.</strong> From Schwedenplatz, where the U1
-                    and U4 meet, 85 of the other 94 stations are within 20 minutes. From Seestadt, at the
-                    outer end of the U2, only 12 are, and the median trip takes about 38 minutes. The maps
+                    and U4 meet, 84 of the other 94 stations are within 20 minutes. From Seestadt, at the
+                    outer end of the U2, only 12 are, and the median trip takes 37 minutes. The maps
                     of the outer stations are lopsided: almost everything is far away, and in roughly the
                     same direction.
                 </p>
@@ -212,8 +230,9 @@ export default function TimeSpaceMapWriteup() {
                         station ids) are not on the map.
                     </li>
                     <li>
-                        <strong>Directions are approximate.</strong> Stations keep their rough compass
-                        direction from the centre, not an exact one.
+                        <strong>Directions are as the crow flies.</strong> Each station keeps its
+                        straight-line direction from the centre, even when the metro sets off the other way
+                        first.
                     </li>
                     <li>
                         <strong>Only distances to the centre are travel times.</strong> Two stations that

@@ -22,33 +22,44 @@ export const LINE_COLOR = Object.fromEntries(LINES.map(({id, color}) => [id, col
 // then read 3, 6, 9 ... km instead of 10, 20, 30 ... minutes.
 export const MINUTES_PER_KM = 10 / 3;
 const KM_PER_DEG_LAT = 110.574;
-const KM_PER_DEG_LON = 111.32 * Math.cos((48.2 * Math.PI) / 180); // at Vienna's latitude
+const KM_PER_DEG_LON_AT_EQUATOR = 111.32;
 
 /**
- * Travel-time view, exactly as the original notebook computed it: each station
- * keeps the direction from the centre given by the raw longitude/latitude
- * differences, and its distance from the centre is the travel time in minutes.
- * Reproduces the dataset's destination_*_center columns.
+ * Offset of `station` from `center` in kilometres, [east, north]. A degree of
+ * longitude is cos(latitude) times shorter than at the equator, about two
+ * thirds of a degree of latitude in Vienna.
+ */
+export function offsetKm(center, station) {
+    const meanLat = (((center.lat + station.lat) / 2) * Math.PI) / 180;
+    return [
+        (station.lon - center.lon) * KM_PER_DEG_LON_AT_EQUATOR * Math.cos(meanLat),
+        (station.lat - center.lat) * KM_PER_DEG_LAT,
+    ];
+}
+
+/** Straight-line distance between two stations in kilometres. */
+export function distanceKm(a, b) {
+    return Math.hypot(...offsetKm(a, b));
+}
+
+/**
+ * Travel-time view: each station keeps its real direction from the centre,
+ * and its distance from the centre is the travel time in minutes. Matches the
+ * destination_*_center columns of the time-space-maps dataset.
  */
 export function timePosition(center, station, minutes) {
-    const dLat = station.lat - center.lat;
-    const dLon = station.lon - center.lon;
-    if (dLat === 0 && dLon === 0) {
+    const [east, north] = offsetKm(center, station);
+    const km = Math.hypot(east, north);
+    if (km === 0) {
         return [0, 0];
     }
-    const angle = dLat === 0 ? Math.PI / 2 : Math.atan(Math.abs(dLon) / Math.abs(dLat));
-    return [
-        Math.sin(angle) * minutes * Math.sign(dLon || 1),
-        Math.cos(angle) * minutes * Math.sign(dLat || 1),
-    ];
+    return [(east / km) * minutes, (north / km) * minutes];
 }
 
 /** Geography view: the station's real position relative to the centre. */
 export function geoPosition(center, station) {
-    return [
-        (station.lon - center.lon) * KM_PER_DEG_LON * MINUTES_PER_KM,
-        (station.lat - center.lat) * KM_PER_DEG_LAT * MINUTES_PER_KM,
-    ];
+    const [east, north] = offsetKm(center, station);
+    return [east * MINUTES_PER_KM, north * MINUTES_PER_KM];
 }
 
 /** Positions of all stations (array of [x, y]) for a centre station index and view. */

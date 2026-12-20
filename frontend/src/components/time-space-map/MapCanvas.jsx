@@ -1,6 +1,6 @@
 import React from "react";
 import styled, {keyframes, useTheme} from "styled-components";
-import {LINES, LINE_COLOR, MINUTES_PER_KM, formatMinutes, project} from "./projection";
+import {LINES, LINE_COLOR, MINUTES_PER_KM, distanceKm, formatMinutes, project} from "./projection";
 
 const DURATION = 800; // ms, for re-centring and switching views
 const EDGE = 22; // px kept free around the outermost station
@@ -215,44 +215,59 @@ function placeLabels({stations, points, visible, center, hover, terminals, moreN
 
     const placed = [];
     const boxes = [];
+    const free = (box) => !boxes.some((b) => overlaps(b, box));
     for (const {i, always} of order) {
         const [x, y] = points[i];
         const badges = terminals.get(i) || [];
         const isCenter = i === center;
+        const badgeWidth = badges.length * (BADGE_WIDTH + 4);
+        const nameWidth = stations[i].name.length * (isCenter ? CHAR_WIDTH * 1.12 : CHAR_WIDTH);
         // On a small map a line end shows just its badge, unless it is the
         // highlighted station or every name was asked for
-        const badgeOnly = small && badges.length > 0 && i !== hover && !moreNames;
-        const textWidth = badgeOnly ? 0 : stations[i].name.length * (isCenter ? CHAR_WIDTH * 1.12 : CHAR_WIDTH);
-        const badgeWidth = badges.length * (BADGE_WIDTH + 4);
-        const width = textWidth + badgeWidth;
-        let label;
+        const smallBadgeOnly = small && badges.length > 0 && i !== hover && !moreNames;
+
         if (isCenter) {
             // Above the dot (below it at the top edge), kept inside the square
+            const width = nameWidth;
             const lx = Math.min(Math.max(x, width / 2 + 4), size - width / 2 - 4);
             const ly = y - 28 < 2 ? y + 24 : y - 15;
-            label = {anchor: "middle", x: lx, y: ly, box: {x0: lx - width / 2, x1: lx + width / 2, y0: ly - 13, y1: ly + 5}};
-        } else {
-            let anchor = x >= cx ? "start" : "end";
-            let flipped = false;
-            if (anchor === "start" && x + 9 + width > size - 2) {
-                anchor = "end";
-                flipped = true;
-            } else if (anchor === "end" && x - 9 - width < 2) {
-                anchor = "start";
-                flipped = true;
-            }
+            const box = {x0: lx - width / 2, x1: lx + width / 2, y0: ly - 13, y1: ly + 5};
+            boxes.push(box);
+            placed.push({i, badges, isCenter, badgeOnly: false, small, anchor: "middle", x: lx, y: ly, box});
+            continue;
+        }
+
+        // Candidate places: beside the dot on the outward side, then a little
+        // above or below it; names that must be shown may also go on the other
+        // side, or (line ends) shrink to just the line badge.
+        const outward = x >= cx ? "start" : "end";
+        const fits = (anchor, width) =>
+            anchor === "start" ? x + 9 + width <= size - 2 : x - 9 - width >= 2;
+        const candidates = [];
+        const variants = smallBadgeOnly ? [true] : badges.length > 0 && always ? [false, true] : [false];
+        for (const badgeOnly of variants) {
+            const width = (badgeOnly ? 0 : nameWidth) + badgeWidth;
+            const sides = [outward, outward === "start" ? "end" : "start"].filter((anchor, k) =>
+                fits(anchor, width) && (k === 0 || always)
+            );
             // A name turned back over the map reads as if it belonged elsewhere
-            if (flipped && !always) {
+            if (!always && sides[0] !== outward) {
                 continue;
             }
-            const x0 = anchor === "start" ? x + 8 : x - 8 - width;
-            label = {anchor, x, y, box: {x0, x1: x0 + width, y0: y - 9, y1: y + 7}};
+            for (const anchor of sides) {
+                for (const dy of [0, -14, 14]) {
+                    const x0 = anchor === "start" ? x + 8 : x - 8 - width;
+                    const ly = y + dy;
+                    candidates.push({anchor, badgeOnly, x, y: ly, box: {x0, x1: x0 + width, y0: ly - 9, y1: ly + 7}});
+                }
+            }
         }
-        if (!always && boxes.some((b) => overlaps(b, label.box))) {
+        const label = candidates.find((c) => free(c.box)) || (always ? candidates[0] : null);
+        if (!label) {
             continue;
         }
         boxes.push(label.box);
-        placed.push({i, badges, isCenter, badgeOnly, small, ...label});
+        placed.push({i, badges, isCenter, small, ...label});
     }
     return placed;
 }
@@ -293,12 +308,6 @@ function Label({label, name, halo}) {
             )}
         </g>
     );
-}
-
-function distanceKm(a, b) {
-    const dx = (b.lon - a.lon) * 111.32 * Math.cos((48.2 * Math.PI) / 180);
-    const dy = (b.lat - a.lat) * 110.574;
-    return Math.hypot(dx, dy);
 }
 
 /**

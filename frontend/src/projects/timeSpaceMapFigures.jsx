@@ -229,10 +229,10 @@ export function StephansplatzMaps() {
                         "drawn between them and rings at 3, 6 and 9 kilometres. The U1 runs from Oberlaa in " +
                         "the south to Leopoldau in the north-east; the U6 runs north to south through the " +
                         "west of the city; the U2 runs east to Seestadt."
-                        : "The same stations, each in roughly the same direction from Stephansplatz but at a " +
+                        : "The same stations, each in the same direction from Stephansplatz but at a " +
                         "distance equal to its travel time, with rings at 10, 20 and 30 minutes. The U1 " +
                         "towards Leopoldau is pulled in: Leopoldau is 18 minutes away. The U6, which needs a " +
-                        "change, is pushed out: Siebenhirten, at its southern end, is 27 minutes away, " +
+                        "change, is pushed out: Siebenhirten, at its southern end, is 29 minutes away, " +
                         "although it is about as far from Stephansplatz as Leopoldau, 9.7 km."}
                 </desc>
                 <g fontFamily="inherit" fontSize="12" fill="currentColor">
@@ -298,9 +298,9 @@ export function StephansplatzMaps() {
         <>
             <div style={panelsStyle}>
                 {panel("geo", "Geography", "real positions, rings every 3 km", (r) => `${r * 0.3} km`, 310, 6,
-                    ([, km, , geoBearing]) => at(km * MIN_PER_KM, geoBearing))}
-                {panel("time", "Travel time", "rings every 10 minutes", (r) => `${r} min`, 195, 17,
-                    ([, , min, , timeBearing]) => at(min, timeBearing))}
+                    ([, km, , bearing]) => at(km * MIN_PER_KM, bearing))}
+                {panel("time", "Travel time", "rings every 10 minutes", (r) => `${r} min`, 150, 17,
+                    ([, , min, bearing]) => at(min, bearing))}
             </div>
             <LineLegend/>
         </>

@@ -9,13 +9,13 @@ compact JSON the /TimeSpaceMap page loads:
       "snapshot": "...",                       # when the travel times were retrieved
       "stations": [{"id", "name", "lon", "lat", "lines": ["U1", ...]}, ...],
       "lines": {"U1": [station index, ... in line order], ...},
-      "minutes": [[...], ...]                  # minutes[s][d]: travel time from s to d,
-    }                                          # as labelled in the dataset
+      "minutes": [[...], ...]                  # minutes[s][d]: travel time from s to d
+    }
 
 The map positions are not stored: the page recomputes them from the station
-coordinates and travel times with the same formula as the original notebook,
-which reproduces the dataset's destination_*_center columns exactly (checked
-below).
+coordinates and travel times with the same formula as the preparation
+notebook, and this script checks that they match the dataset's
+destination_*_center columns.
 
 Usage: python3 export_data.py <time_space_ubahn_stations.csv> <output.json>
 Standard library only.
@@ -28,16 +28,16 @@ import sys
 LINES = ["U1", "U2", "U3", "U4", "U6"]
 
 
-def as_is_position(src, dst, minutes):
-    """The original notebook's projection: bearing from raw degree differences."""
-    dlat = dst["lat"] - src["lat"]
-    dlon = dst["lon"] - src["lon"]
-    if dlat == 0 and dlon == 0:
+def time_position(src, dst, minutes):
+    """The preparation notebook's projection (and the page's): the real direction
+    from src to dst, computed in kilometres, at a distance of `minutes`."""
+    mean_lat = math.radians((src["lat"] + dst["lat"]) / 2)
+    east = (dst["lon"] - src["lon"]) * 111.320 * math.cos(mean_lat)
+    north = (dst["lat"] - src["lat"]) * 110.574
+    km = math.hypot(east, north)
+    if km == 0:
         return 0.0, 0.0
-    angle = math.atan(abs(dlon) / abs(dlat)) if dlat != 0 else math.pi / 2
-    x = math.sin(angle) * minutes * math.copysign(1, dlon)
-    y = math.cos(angle) * minutes * math.copysign(1, dlat)
-    return x, y
+    return east / km * minutes, north / km * minutes
 
 
 def main(csv_path, out_path):
@@ -80,7 +80,7 @@ def main(csv_path, out_path):
     worst = 0.0
     for r in rows:
         s, d = index[r["source_name"]], index[r["destination_name"]]
-        x, y = as_is_position(stations[s], stations[d], minutes[s][d])
+        x, y = time_position(stations[s], stations[d], minutes[s][d])
         worst = max(worst,
                     abs(x - float(r["destination_longitude_center"])),
                     abs(y - float(r["destination_latitude_center"])))
