@@ -18,6 +18,8 @@ import MovieImage from "../images/movie.jpg";
 import MovieRecommenderWriteup from "./MovieRecommenderWriteup";
 import LaserScannerImage from "../images/laser-scanner/card.jpg";
 import LaserScannerWriteup from "./LaserScannerWriteup";
+import TimeSpaceMapImage from "../images/time-space-map/card.jpg";
+import TimeSpaceMapWriteup from "./TimeSpaceMapWriteup";
 
 export const projects = [
     {
@@ -49,6 +51,21 @@ export const projects = [
             {label: "Status", value: "Stopped in August 2026: too unreliable on curved planks"},
         ],
         Writeup: LaserScannerWriteup,
+    },
+    {
+        slug: "time-space-map",
+        title: "Time-Space Map of Vienna",
+        tagline: "Vienna's U-Bahn redrawn so that the distance on the map is the travel time from the station you pick.",
+        summary: "Every station keeps its direction from the station you choose, but sits as far away as it takes to get there. Built from Wiener Linien open data and journey-planner times between all 95 U-Bahn stations.",
+        image: TimeSpaceMapImage,
+        tags: ["Data visualization", "Open data", "Public transport", "Python"],
+        demo: "/TimeSpaceMap",
+        facts: [
+            {label: "Data", value: "Wiener Linien open data and journey planner: 95 U-Bahn stations, 9,025 station pairs"},
+            {label: "Snapshot", value: "Wednesday 1 December 2021, 12:00"},
+            {label: "Method", value: "Each station keeps its direction from the centre station; its distance is the travel time in minutes"},
+        ],
+        Writeup: TimeSpaceMapWriteup,
     },
 ];
 

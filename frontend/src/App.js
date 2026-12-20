@@ -13,6 +13,7 @@ import NavBar from "./components/NavBar";
 import Home from "./pages/Home";
 import MyProjects from "./pages/MyProjects";
 import MovieRecommender from "./pages/MovieRecommender";
+import TimeSpaceMap from "./pages/TimeSpaceMap";
 import ProjectDetail from "./pages/ProjectDetail";
 import NotFound from "./pages/NotFound";
 
@@ -60,6 +61,7 @@ export default function App() {
                     <Route exact path="/" element={<Home/>}/>
                     <Route path="/My-Projects" element={<MyProjects/>}/>
                     <Route path="/MovieRecommender" element={<MovieRecommender/>}/>
+                    <Route path="/TimeSpaceMap" element={<TimeSpaceMap/>}/>
                     <Route path="/projects/:slug" element={<ProjectDetail/>}/>
                     <Route path="*" element={<NotFound/>}/>
                 </Routes>
